@@ -24,7 +24,8 @@
         --res: #0f3d73;
         --amber-bg: #f3e0bc;
         --amber: #7a3e06;
-        --rail: 86px;
+        --rail: 92px;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
@@ -36,13 +37,15 @@
       }
       body {
         color: var(--ink);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: var(--serif);
         font-size: 16px;
         line-height: 22px;
+        font-variant-numeric: lining-nums tabular-nums;
         -webkit-text-size-adjust: 100%;
       }
-      button, a {
+      button, a, input, textarea, select {
         font: inherit;
+        font-family: inherit;
         color: inherit;
         background: none;
         border: 0;
@@ -69,7 +72,7 @@
       }
       h1 {
         margin: 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-family: var(--serif);
         font-size: 22px;
         line-height: 26px;
         font-weight: 700;
@@ -144,7 +147,7 @@
       }
       .area {
         margin: 2px 0 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-family: var(--serif);
         font-size: 20px;
         line-height: 24px;
         font-weight: 700;
@@ -163,8 +166,9 @@
         line-height: 20px;
       }
       .alarm b {
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-family: var(--serif);
         font-weight: 650;
+        font-variant-numeric: lining-nums tabular-nums;
         color: var(--brick);
       }
       .alarm .extra {
@@ -240,10 +244,12 @@
         align-items: start;
       }
       .when {
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-family: var(--serif);
         font-size: 12px;
         line-height: 16px;
         font-weight: 650;
+        font-variant-numeric: lining-nums tabular-nums;
+        letter-spacing: -0.01em;
         color: var(--brick);
         padding-top: 3px;
         overflow-wrap: anywhere;
@@ -310,7 +316,7 @@
       }
       .sheet h2 {
         margin: 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-family: var(--serif);
         font-size: 22px;
         line-height: 26px;
       }

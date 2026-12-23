@@ -290,6 +290,19 @@ async function main() {
       }
       const alarm = await page.locator("[data-alarm]").innerText();
       if (!alarm.includes("Computed Alarm")) fail(`day ${day} missing Computed Alarm label`);
+      const fonts = await page.evaluate(() => {
+        const header = getComputedStyle(document.querySelector("h1")).fontFamily;
+        const picks = ["body", "h1", ".pill", ".when", ".name", ".note", ".chip", ".info-btn", ".route"];
+        return picks.map((sel) => {
+          const el = document.querySelector(sel);
+          return { sel, family: el ? getComputedStyle(el).fontFamily : "", header };
+        });
+      });
+      const headerFont = fonts[0].header;
+      if (!/Iowan Old Style|Palatino|Times New Roman|serif/i.test(headerFont)) fail(`day ${day} header font ${headerFont}`);
+      for (const item of fonts) {
+        if (item.family !== headerFont) fail(`day ${day} ${item.sel} font ${item.family} != ${headerFont}`);
+      }
       const metrics = await scrollAudit(page);
       await page.screenshot({ path: join(artifacts, shotNames[day]), fullPage: false });
       report.push({ day, stops: names.length, ...metrics });
@@ -303,6 +316,17 @@ async function main() {
     await page.getByRole("button", { name: "Info" }).click();
     await page.waitForSelector("[data-info]");
     const infoMetrics = await scrollAudit(page);
+    const infoFonts = await page.evaluate(() => {
+      const header = getComputedStyle(document.querySelector("h1")).fontFamily;
+      return ["#infoTitle", ".block p", ".rowlink", ".close-btn"].map((sel) => ({
+        sel,
+        family: getComputedStyle(document.querySelector(sel)).fontFamily,
+        header,
+      }));
+    });
+    for (const item of infoFonts) {
+      if (item.family !== item.header) fail(`info ${item.sel} font ${item.family} != ${item.header}`);
+    }
     await page.screenshot({ path: join(artifacts, "info_drawer_swipe_now.png"), fullPage: false });
     report.push({ day: "info", ...infoMetrics });
     if (infoMetrics.overflowX !== false) fail("info overflowX");
