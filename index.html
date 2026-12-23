@@ -105,13 +105,27 @@
         font-size: 14px;
         font-weight: 650;
       }
-      .pill[aria-pressed="true"] {
+      .pill[aria-pressed="true"],
+      .pill[aria-selected="true"] {
         background: var(--harbor);
         border-color: var(--harbor);
         color: var(--paper);
       }
       main {
         padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+      }
+      main.enter-next { animation: enter-next 180ms ease-out; }
+      main.enter-prev { animation: enter-prev 180ms ease-out; }
+      @keyframes enter-next {
+        from { clip-path: inset(0 0 0 16px); opacity: 0.55; }
+        to { clip-path: inset(0); opacity: 1; }
+      }
+      @keyframes enter-prev {
+        from { clip-path: inset(0 16px 0 0); opacity: 0.55; }
+        to { clip-path: inset(0); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        main.enter-next, main.enter-prev { animation: none; }
       }
       .dayhead {
         background: var(--card);
@@ -186,11 +200,28 @@
       .tag.flight { background: var(--flight-bg); color: var(--flight); }
       .tag.reserved { background: var(--res-bg); color: var(--res); }
       .warn { background: var(--amber-bg); color: var(--amber); }
+      .live {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 2px 8px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        background: var(--harbor);
+        color: var(--paper);
+      }
       .stop {
         margin-top: 10px;
         background: var(--card);
         border: 1px solid var(--rule);
         padding: 10px 10px 8px;
+        scroll-margin-top: 172px;
+      }
+      .stop.focus {
+        border-color: var(--harbor);
+        box-shadow: inset 0 0 0 1px var(--harbor);
       }
       .stop.reserved { border-left: 4px solid var(--res); }
       .stop.flight { border-left: 4px solid var(--flight); }
@@ -333,6 +364,8 @@
       const infoBody = document.getElementById("infoBody");
       let trip = null;
       let current = 1;
+      let focus = null;
+      let swipe = null;
 
       function esc(value) {
         return String(value)
@@ -342,23 +375,94 @@
           .replace(/"/g, "&quot;");
       }
 
-      function bostonDate() {
+      function hashDay() {
+        const match = /^#day([1-5])$/.exec(location.hash);
+        return match ? Number(match[1]) : 0;
+      }
+
+      function queryDay() {
+        const q = Number(new URLSearchParams(location.search).get("day"));
+        return q >= 1 && q <= 5 ? q : 0;
+      }
+
+      function etNow() {
+        const override = new URLSearchParams(location.search).get("now");
+        if (override && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(override)) {
+          const parts = override.split("T");
+          const clock = parts[1].split(":");
+          return { date: parts[0], minutes: Number(clock[0]) * 60 + Number(clock[1]) };
+        }
         const parts = new Intl.DateTimeFormat("en-US", {
           timeZone: "America/New_York",
           year: "numeric",
           month: "2-digit",
           day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
         }).formatToParts(new Date());
         const pick = (type) => parts.find((part) => part.type === type).value;
-        return pick("year") + "-" + pick("month") + "-" + pick("day");
+        return {
+          date: pick("year") + "-" + pick("month") + "-" + pick("day"),
+          minutes: Number(pick("hour")) * 60 + Number(pick("minute")),
+        };
       }
 
-      function startDay() {
-        const q = Number(new URLSearchParams(location.search).get("day"));
-        if (q >= 1 && q <= 5) return q;
-        const today = bostonDate();
-        const match = trip.days.find((day) => day.date === today);
-        return match ? match.n : 1;
+      function parseSheetTime(text) {
+        if (!text || text === "Flexible") return null;
+        const match = /^~?(\d{1,2}):(\d{2})\s*(AM|PM)$/.exec(text);
+        if (!match) return null;
+        let hour = Number(match[1]);
+        const minute = Number(match[2]);
+        if (match[3] === "AM") {
+          if (hour === 12) hour = 0;
+        } else if (hour !== 12) {
+          hour += 12;
+        }
+        return hour * 60 + minute;
+      }
+
+      function isCoffee(stop) {
+        return stop.time === "Flexible" && (stop.icon === "☕" || /coffee/i.test(stop.name));
+      }
+
+      function pickFocus(stops, nowMin) {
+        const timed = [];
+        stops.forEach((stop, index) => {
+          const minutes = parseSheetTime(stop.time);
+          if (minutes != null) timed.push({ index, minutes });
+        });
+        for (let i = timed.length - 1; i >= 0; i--) {
+          if (nowMin >= timed[i].minutes && nowMin < timed[i].minutes + 45) {
+            return { index: timed[i].index, kind: "NOW" };
+          }
+        }
+        const morning = timed.find((item) => item.minutes >= 5 * 60);
+        if (morning && nowMin >= morning.minutes - 90 && nowMin < morning.minutes) {
+          for (let i = morning.index - 1; i >= 0; i--) {
+            if (isCoffee(stops[i])) return { index: i, kind: "NEXT" };
+          }
+        }
+        if (!timed.length || nowMin < timed[0].minutes) return { index: 0, kind: "NEXT" };
+        let lastPassed = timed[0];
+        timed.forEach((item) => {
+          if (item.minutes <= nowMin) lastPassed = item;
+        });
+        if (lastPassed.index + 1 < stops.length) return { index: lastPassed.index + 1, kind: "NEXT" };
+        return { index: lastPassed.index, kind: "NOW" };
+      }
+
+      function startState() {
+        const explicit = hashDay() || queryDay();
+        if (explicit) return { day: explicit, focus: null };
+        const now = etNow();
+        const match = trip.days.find((day) => day.date === now.date);
+        if (!match) return { day: 1, focus: null };
+        return { day: match.n, focus: pickFocus(match.stops, now.minutes) };
+      }
+
+      function reducedMotion() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       }
 
       function tagClass(tag) {
@@ -379,7 +483,7 @@
         daysEl.innerHTML = trip.days
           .map((day) => {
             const on = day.n === current ? "true" : "false";
-            return '<button class="pill" type="button" data-day="' + day.n + '" aria-pressed="' + on + '">' + esc(day.pill) + "</button>";
+            return '<button class="pill" type="button" data-day="' + day.n + '" aria-pressed="' + on + '" aria-selected="' + on + '">' + esc(day.pill) + "</button>";
           })
           .join("");
       }
@@ -391,9 +495,10 @@
         const maps = stop.maps ? chip(stop.maps, "Maps") : "";
         const drive = stop.drive ? chip(stop.drive.href, stop.drive.label) : "";
         const note = stop.note ? '<p class="note">' + esc(stop.note) + "</p>" : "";
-        const chips = tag || warn || maps || drive ? '<div class="chips">' + tag + warn + maps + drive + "</div>" : "";
+        const live = focus && focus.index === index - 1 ? '<span class="live" data-live="' + focus.kind + '">' + focus.kind + "</span>" : "";
+        const chips = tag || warn || live || maps || drive ? '<div class="chips">' + tag + warn + live + maps + drive + "</div>" : "";
         const transit = stop.transit ? transitBlock(stop.transit) : "";
-        const kind = stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "";
+        const kind = (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") + (focus && focus.index === index - 1 ? " focus" : "");
         return (
           '<article class="stop' +
           kind +
@@ -419,7 +524,7 @@
         );
       }
 
-      function renderDay() {
+      function renderDay(dir, mode) {
         const day = trip.days.find((item) => item.n === current);
         const mbta = day.mbta ? '<div class="meta-row"><span class="mbta">' + esc(day.mbta) + "</span></div>" : "";
         const extra = day.alarmExtra ? '<span class="extra">' + esc(day.alarmExtra) + "</span>" : "";
@@ -442,9 +547,26 @@
           day.stops.map((stop, index) => renderStop(stop, index + 1)).join("");
         renderDays();
         const url = new URL(location.href);
-        url.searchParams.set("day", String(current));
+        url.hash = "day" + current;
         history.replaceState(null, "", url);
-        window.scrollTo(0, 0);
+        mainEl.classList.remove("enter-next", "enter-prev");
+        if (dir && !reducedMotion()) {
+          void mainEl.offsetWidth;
+          mainEl.classList.add(dir > 0 ? "enter-next" : "enter-prev");
+        }
+        if (mode === "focus" && focus) {
+          const card = mainEl.querySelector('[data-stop="' + (focus.index + 1) + '"]');
+          if (card) card.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+        } else {
+          window.scrollTo({ top: 0, behavior: dir && !reducedMotion() ? "smooth" : "auto" });
+        }
+      }
+
+      function goDay(next, dir) {
+        if (next < 1 || next > 5 || next === current) return;
+        current = next;
+        focus = null;
+        renderDay(dir, "top");
       }
 
       function row(href, label, action) {
@@ -502,11 +624,55 @@
       daysEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-day]");
         if (!btn) return;
-        current = Number(btn.getAttribute("data-day"));
-        renderDay();
+        const next = Number(btn.getAttribute("data-day"));
+        goDay(next, next > current ? 1 : -1);
       });
       document.getElementById("infoBtn").addEventListener("click", openInfo);
       document.getElementById("closeBtn").addEventListener("click", closeInfo);
+
+      mainEl.addEventListener(
+        "touchstart",
+        (event) => {
+          if (!sheetEl.hidden || event.touches.length !== 1) {
+            swipe = null;
+            return;
+          }
+          swipe = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        },
+        { passive: true }
+      );
+      mainEl.addEventListener(
+        "touchmove",
+        (event) => {
+          if (event.touches.length > 1) swipe = null;
+        },
+        { passive: true }
+      );
+      mainEl.addEventListener(
+        "touchend",
+        (event) => {
+          if (!swipe || !sheetEl.hidden) {
+            swipe = null;
+            return;
+          }
+          const touch = event.changedTouches[0];
+          const dx = touch.clientX - swipe.x;
+          const dy = touch.clientY - swipe.y;
+          swipe = null;
+          if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goDay(current + 1, 1);
+            else goDay(current - 1, -1);
+          }
+        },
+        { passive: true }
+      );
+      mainEl.addEventListener(
+        "touchcancel",
+        () => {
+          swipe = null;
+        },
+        { passive: true }
+      );
 
       fetch("./data.json", { cache: "no-store" })
         .then((res) => {
@@ -515,8 +681,10 @@
         })
         .then((data) => {
           trip = data;
-          current = startDay();
-          renderDay();
+          const start = startState();
+          current = start.day;
+          focus = start.focus;
+          renderDay(0, focus ? "focus" : "top");
         })
         .catch(() => {
           mainEl.innerHTML = '<p class="err">Could not load data.json</p>';
