@@ -395,6 +395,39 @@ async function main() {
     const renderedHits = scanPrivacy("rendered", rendered);
     if (renderedHits.length) fail(`PII: ${renderedHits.join("; ")}`);
 
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const hrefs = await page.$$eval("a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (!hrefs.length) fail("day 1 rendered no links");
+    if (hrefs.some((href) => !/^https?:\/\//i.test(href))) fail(`unsafe href ${hrefs.find((href) => !/^https?:\/\//i.test(href))}`);
+    await page.getByRole("button", { name: "Info" }).click();
+    await page.waitForSelector("[data-info]");
+    const infoHrefs = await page.$$eval("#sheet a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (!infoHrefs.length) fail("info rendered no links");
+    if (infoHrefs.some((href) => !/^https?:\/\//i.test(href))) fail(`unsafe info href ${infoHrefs.find((href) => !/^https?:\/\//i.test(href))}`);
+    await page.getByRole("button", { name: /close/i }).click();
+
+    await page.route("**/data.json", async (route) => {
+      const data = JSON.parse(readFileSync(join(root, "data.json"), "utf8"));
+      data.days[0].route = "javascript:alert(1)";
+      data.days[0].stops[1].maps = "javascript:alert(1)";
+      data.days[0].stops[3].drive = { href: "data:text/html,hi", label: "Ticket" };
+      data.info.hotel.maps = "javascript:alert(1)";
+      data.info.vaultFolder = "data:text/html,vault";
+      await route.fulfill({ contentType: "application/json; charset=utf-8", body: JSON.stringify(data) });
+    });
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const blocked = await page.$$eval("a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (blocked.some((href) => /^(javascript|data):/i.test(href))) fail("unsafe scheme rendered");
+    if (await page.locator("a.route").count()) fail("javascript route still linked");
+    await page.getByRole("button", { name: "Info" }).click();
+    await page.waitForSelector("[data-info]");
+    const blockedInfo = await page.$$eval("#sheet a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (blockedInfo.some((href) => /^(javascript|data):/i.test(href))) fail("unsafe info scheme rendered");
+    await page.unroute("**/data.json");
+    report.push({ hrefs: hrefs.length, infoHrefs: infoHrefs.length, blockedUnsafe: true });
+
     console.log(JSON.stringify({ ok: true, consoleErrors, report }, null, 2));
   } finally {
     await browser.close();
