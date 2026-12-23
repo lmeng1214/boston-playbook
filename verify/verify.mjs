@@ -339,6 +339,58 @@ async function main() {
     if ((await activeDay(page)) !== "1") fail("vertical scroll switched days");
     const scrolled = await page.evaluate(() => window.scrollY);
     if (scrolled < 20) fail(`vertical swipe did not scroll, scrollY=${scrolled}`);
+    const mapsButtons = await page.locator("main .chip", { hasText: /^Maps$/ }).count();
+    if (mapsButtons !== 0) fail(`stop cards still show ${mapsButtons} Maps buttons`);
+    const confirmLabels = await page.locator("body").innerText();
+    if (/\bConfirm\b/.test(confirmLabels) || /Confirm pending/.test(confirmLabels)) fail("Confirm label still rendered");
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const coffee = page.locator('[data-name="Gracenote Coffee"]');
+    const coffeeMaps = await coffee.getAttribute("data-maps");
+    if (!coffeeMaps || /\/maps\/dir\/|travelmode=walking/i.test(coffeeMaps)) fail(`coffee maps ${coffeeMaps}`);
+    if (!/^https:\/\/(www\.google\.com\/maps\/search\/|maps\.google\.com\/|maps\.app\.goo\.gl\/)/i.test(coffeeMaps)) {
+      fail(`coffee maps not a place URL ${coffeeMaps}`);
+    }
+    const coffeePopup = page.waitForEvent("popup");
+    await coffee.locator(".stop-link").click();
+    const coffeePage = await coffeePopup;
+    await coffeePage.waitForLoadState("domcontentloaded");
+    const coffeeOpened = coffeePage.url();
+    if (/\/maps\/dir\/|travelmode=walking/i.test(coffeeOpened)) fail(`card opened directions ${coffeeOpened}`);
+    if (!/google\.com\/maps|maps\.app\.goo\.gl/i.test(coffeeOpened)) fail(`card opened ${coffeeOpened}`);
+    await coffeePage.close();
+
+    const dinner = page.locator('[data-name="DINNER: Black Ruby"]');
+    const confirmChip = dinner.locator(".chip", { hasText: /^Confirmation$/ });
+    if ((await confirmChip.count()) !== 1) fail("Black Ruby missing Confirmation chip");
+    const confirmBox = await confirmChip.boundingBox();
+    if (!confirmBox || confirmBox.width < 44 || confirmBox.height < 44) fail("Confirmation tap target");
+    const confirmHref = await confirmChip.getAttribute("href");
+    if (!confirmHref || !/docs\.google\.com|drive\.google\.com/i.test(confirmHref)) fail(`Confirmation href ${confirmHref}`);
+    const confirmPopup = page.waitForEvent("popup");
+    await confirmChip.click();
+    const confirmPage = await confirmPopup;
+    await confirmPage.waitForLoadState("domcontentloaded");
+    const confirmOpened = confirmPage.url();
+    if (/google\.com\/maps|maps\.app\.goo\.gl/i.test(confirmOpened)) fail(`Confirmation opened Maps ${confirmOpened}`);
+    await confirmPage.close();
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    let swipePopup = false;
+    const onSwipePopup = () => {
+      swipePopup = true;
+    };
+    page.on("popup", onSwipePopup);
+    await touchSwipe(page, -80, 4);
+    await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2");
+    await page.waitForTimeout(250);
+    await touchSwipe(page, 80, -3);
+    await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "1");
+    await page.waitForTimeout(250);
+    page.off("popup", onSwipePopup);
+    if (swipePopup) fail("swipe opened a Maps popup");
+
     report.push({
       swipe: {
         leftToDay2: true,
@@ -347,6 +399,10 @@ async function main() {
         verticalScrollY: scrolled,
         afterLeft,
         afterRight,
+        mapsButtons: 0,
+        cardMaps: coffeeMaps,
+        confirmationIndependent: true,
+        swipeOpenedMaps: false,
       },
     });
 

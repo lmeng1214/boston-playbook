@@ -216,9 +216,17 @@
         margin-top: 10px;
         background: var(--card);
         border: 1px solid var(--rule);
-        padding: 10px 10px 8px;
+        padding: 10px;
         scroll-margin-top: 172px;
       }
+      .stop.tappable { padding: 0; cursor: pointer; }
+      .stop-link {
+        display: block;
+        min-height: 44px;
+        padding: 10px;
+        color: inherit;
+      }
+      .stop.tappable > .chips { margin: 0 10px 10px; }
       .stop.focus {
         border-color: var(--harbor);
         box-shadow: inset 0 0 0 1px var(--harbor);
@@ -366,6 +374,7 @@
       let current = 1;
       let focus = null;
       let swipe = null;
+      let swipeBlock = false;
 
       function esc(value) {
         return String(value)
@@ -502,27 +511,30 @@
           .join("");
       }
 
+      function displayLabel(label) {
+        return String(label || "")
+          .replace(/Confirm pending/g, "Confirmation pending")
+          .replace(/\bConfirm\b/g, "Confirmation");
+      }
+
       function renderStop(stop, index) {
         const timeClass = stop.time === "Flexible" ? "when flex" : "when";
         const tag = stop.tag ? '<span class="' + tagClass(stop.tag) + '">' + esc(stop.tag) + "</span>" : "";
         const warn = stop.warn ? '<span class="warn">' + esc(stop.warn) + "</span>" : "";
-        const maps = stop.maps ? chip(stop.maps, "Maps") : "";
-        const drive = stop.drive ? chip(stop.drive.href, stop.drive.label) : "";
-        const note = stop.note ? '<p class="note">' + esc(stop.note) + "</p>" : "";
+        const drive = stop.drive ? chip(stop.drive.href, displayLabel(stop.drive.label)) : "";
+        const noteText = stop.note ? displayLabel(stop.note) : "";
+        const note = noteText ? '<p class="note">' + esc(noteText) + "</p>" : "";
         const live = focus && focus.index === index - 1 ? '<span class="live" data-live="' + focus.kind + '">' + focus.kind + "</span>" : "";
-        const chips = tag || warn || live || maps || drive ? '<div class="chips">' + tag + warn + live + maps + drive + "</div>" : "";
+        const marks = tag || warn || live ? '<div class="chips">' + tag + warn + live + "</div>" : "";
+        const actions = drive ? '<div class="chips">' + drive + "</div>" : "";
         const transit = stop.transit ? transitBlock(stop.transit) : "";
-        const kind = (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") + (focus && focus.index === index - 1 ? " focus" : "");
-        return (
-          '<article class="stop' +
-          kind +
-          '" data-stop="' +
-          index +
-          '" data-name="' +
-          esc(stop.name) +
-          '" data-time="' +
-          esc(stop.time) +
-          '"><div class="stop-top"><div class="' +
+        const maps = safeHref(stop.maps);
+        const kind =
+          (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") +
+          (focus && focus.index === index - 1 ? " focus" : "") +
+          (maps ? " tappable" : "");
+        const body =
+          '<div class="stop-top"><div class="' +
           timeClass +
           '">' +
           esc(stop.time) +
@@ -532,8 +544,26 @@
           esc(stop.name) +
           "</h2>" +
           note +
-          chips +
-          "</div></div></article>" +
+          marks +
+          "</div></div>";
+        const linked = maps
+          ? '<a class="stop-link" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">' + body + "</a>"
+          : body;
+        const inner = linked + actions;
+        return (
+          '<article class="stop' +
+          kind +
+          '" data-stop="' +
+          index +
+          '" data-name="' +
+          esc(stop.name) +
+          '" data-time="' +
+          esc(stop.time) +
+          '"' +
+          (maps ? ' data-maps="' + esc(maps) + '"' : "") +
+          ">" +
+          inner +
+          "</article>" +
           transit
         );
       }
@@ -609,13 +639,13 @@
           "</p><p>" +
           esc(info.hotel.address) +
           '</p><div class="chips"><span class="soft">' +
-          esc(info.hotel.pill) +
+          esc(displayLabel(info.hotel.pill)) +
           "</span>" +
           chip(info.hotel.maps, "Maps") +
           "</div></section>" +
           '<section class="block"><h3>Flights</h3>' +
           info.flights
-            .map((flight) => row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirm"))
+            .map((flight) => row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirmation"))
             .join("") +
           "</section>" +
           '<section class="block"><h3>MBTA</h3><p>' +
@@ -641,6 +671,19 @@
         document.body.style.overflow = "";
       }
 
+      mainEl.addEventListener("click", (event) => {
+        const chipEl = event.target.closest(".chip");
+        if (chipEl) {
+          event.stopPropagation();
+          return;
+        }
+        const link = event.target.closest(".stop-link");
+        if (!link) return;
+        if (swipeBlock) {
+          event.preventDefault();
+          swipeBlock = false;
+        }
+      });
       daysEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-day]");
         if (!btn) return;
@@ -653,6 +696,7 @@
       mainEl.addEventListener(
         "touchstart",
         (event) => {
+          swipeBlock = false;
           if (!sheetEl.hidden || event.touches.length !== 1) {
             swipe = null;
             return;
@@ -680,6 +724,7 @@
           const dy = touch.clientY - swipe.y;
           swipe = null;
           if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            swipeBlock = true;
             if (dx < 0) goDay(current + 1, 1);
             else goDay(current - 1, -1);
           }
