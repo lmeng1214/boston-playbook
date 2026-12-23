@@ -1,0 +1,306 @@
+import { createServer } from "node:http";
+import { readFileSync, existsSync, mkdirSync } from "node:fs";
+import { extname, join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const artifacts = "/opt/cursor/artifacts";
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+};
+
+const expectedTimes = {
+  1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible", "Flexible"],
+  2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
+  3: ["Flexible", "Flexible", "12:00 PM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
+  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
+  5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "10:25 PM"],
+};
+
+const expectedNames = {
+  1: [
+    "Land BOS",
+    "Check in: Aloft Seaport",
+    "Gracenote Coffee",
+    "Boston Tea Party Museum Tours",
+    "Harvard Yard",
+    "Harvard Museum of Natural History",
+    "DINNER: Black Ruby",
+    "Faneuil Hall Tree & Lights",
+    "Drinks: Parla",
+    "Dessert: Bova's Bakery",
+  ],
+  2: [
+    "Blank Street Coffee",
+    "The Art of Banksy",
+    "Public Garden Footbridge Photo",
+    "BREAKFAST: byChae",
+    "LUNCH: Futago Udon",
+    "Newbury Street",
+    "Boston Public Library (McKim)",
+    "View Boston (Prudential)",
+    "Reflecting Pool (Christian Science)",
+    "DINNER: Saltie Girl",
+  ],
+  3: [
+    "COFFEE: George Howell Coffee",
+    "City Hall + Cop Slide",
+    "LUNCH: Gordon Ramsay Burger",
+    "The Liberty Hotel Lobby",
+    "Charles River Esplanade",
+    "Beacon Hill & Acorn Street",
+    "Boston Common / Freedom Trail",
+    "Chinatown",
+    "DINNER: Gyu-Kaku Dorchester",
+  ],
+  4: [
+    "COFFEE: Little Wolf Coffee",
+    "New England Aquarium",
+    "BRUNCH: Boston Public Market",
+    "USS Constitution Museum",
+    "The Wild Table of Love",
+    "Forty Flights",
+    "Faneuil Hall Marketplace",
+    "DINNER: Boston Sail Loft",
+    "OFFSUIT",
+  ],
+  5: [
+    "Check out & drop bags at Aloft",
+    "COFFEE: Thinking Cup",
+    "Frog Pond Ice Skating",
+    "LUNCH: Yume Ga Arukara",
+    "Museum of Bad Art (MOBA)",
+    "SoWa Christmas Market",
+    "Dessert: Snacks Box Boston",
+    "DINNER: Light dinner / head to airport",
+    "JetBlue B6 2387",
+  ],
+};
+
+const shotNames = {
+  1: "day1_wed23_final.png",
+  2: "day2_thu24_final.png",
+  3: "day3_fri25_final.png",
+  4: "day4_sat26_final.png",
+  5: "day5_sun27_final.png",
+};
+
+function serve() {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    let path = decodeURIComponent(url.pathname);
+    if (path === "/") path = "/index.html";
+    const file = join(root, path);
+    if (!file.startsWith(root) || !existsSync(file)) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    res.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream" });
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      resolve({ server, port });
+    });
+  });
+}
+
+function scanPrivacy(label, text) {
+  const hits = [];
+  if (/macy\s*meng/i.test(text)) hits.push("traveler name");
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) hits.push("email");
+  if (/\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b/.test(text)) hits.push("phone");
+  if (/\b(?:confirmation|confirm)\s*(?:#|no\.?|number|code|id)\b/i.test(text)) hits.push("confirmation label");
+  if (/\b(?:barcode|qr\s*code)\b/i.test(text)) hits.push("barcode");
+  if (/\bPNR\b|\brecord locator\b/i.test(text)) hits.push("pnr");
+  return hits.map((h) => `${label}: ${h}`);
+}
+
+async function audit(page) {
+  return page.evaluate(() => {
+    const vw = window.innerWidth;
+    let overflowX = document.documentElement.scrollWidth > vw + 1 || document.body.scrollWidth > vw + 1;
+    let offscreen = 0;
+    let smallTaps = 0;
+    let tinyText = 0;
+    const smallTapEls = [];
+    const tinyTextEls = [];
+    const offscreenEls = [];
+
+    for (const el of document.querySelectorAll("body *")) {
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      if ((style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) {
+        overflowX = true;
+      }
+      if (rect.right > vw + 1 || rect.left < -1) {
+        offscreen += 1;
+        if (offscreenEls.length < 8) offscreenEls.push(`${el.tagName}.${el.className}`.slice(0, 80));
+      }
+    }
+
+    for (const el of document.querySelectorAll("a, button, [role='button'], summary")) {
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      if (rect.width + 0.5 < 44 || rect.height + 0.5 < 44) {
+        smallTaps += 1;
+        if (smallTapEls.length < 8) {
+          smallTapEls.push(`${el.tagName} ${Math.round(rect.width)}x${Math.round(rect.height)} ${(el.textContent || "").trim().slice(0, 40)}`);
+        }
+      }
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const text = (node.textContent || "").trim();
+      if (!text) continue;
+      const el = node.parentElement;
+      if (!el) continue;
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const size = parseFloat(style.fontSize);
+      const tag = el.tagName;
+      const min = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ? 16 : 12;
+      if (size + 0.01 < min) {
+        tinyText += 1;
+        if (tinyTextEls.length < 8) tinyTextEls.push(`${tag} ${size}px ${text.slice(0, 40)}`);
+      }
+    }
+
+    for (const el of document.querySelectorAll("input, textarea, select")) {
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size + 0.01 < 16) tinyText += 1;
+    }
+
+    return { overflowX, offscreen, smallTaps, tinyText, smallTapEls, tinyTextEls, offscreenEls };
+  });
+}
+
+async function scrollAudit(page) {
+  const first = await audit(page);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  const vh = await page.evaluate(() => window.innerHeight);
+  let worst = { ...first };
+  for (let y = 0; y < height; y += Math.max(240, vh - 80)) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    const next = await audit(page);
+    worst = {
+      overflowX: worst.overflowX || next.overflowX,
+      offscreen: worst.offscreen + next.offscreen,
+      smallTaps: Math.max(worst.smallTaps, next.smallTaps),
+      tinyText: Math.max(worst.tinyText, next.tinyText),
+      smallTapEls: worst.smallTapEls.length ? worst.smallTapEls : next.smallTapEls,
+      tinyTextEls: worst.tinyTextEls.length ? worst.tinyTextEls : next.tinyTextEls,
+      offscreenEls: worst.offscreenEls.length ? worst.offscreenEls : next.offscreenEls,
+    };
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  return worst;
+}
+
+function fail(msg) {
+  throw new Error(msg);
+}
+
+async function main() {
+  mkdirSync(artifacts, { recursive: true });
+  const html = existsSync(join(root, "index.html")) ? readFileSync(join(root, "index.html"), "utf8") : "";
+  const json = existsSync(join(root, "data.json")) ? readFileSync(join(root, "data.json"), "utf8") : "";
+  const privacy = [...scanPrivacy("index.html", html), ...scanPrivacy("data.json", json)];
+  if (privacy.length) fail(`PII: ${privacy.join("; ")}`);
+
+  const { server, port } = await serve();
+  const browser = await chromium.launch();
+  const context = await browser.newContext({
+    viewport: { width: 393, height: 852 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+  });
+  const page = await context.newPage();
+  const consoleErrors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (err) => consoleErrors.push(String(err)));
+
+  const base = `http://127.0.0.1:${port}`;
+  const report = [];
+
+  try {
+    for (const day of [1, 2, 3, 4, 5]) {
+      await page.goto(`${base}/?day=${day}`, { waitUntil: "networkidle" });
+      await page.waitForSelector("[data-stop]");
+      const names = await page.$$eval("[data-stop]", (els) => els.map((el) => el.getAttribute("data-name")));
+      const times = await page.$$eval("[data-stop]", (els) => els.map((el) => el.getAttribute("data-time")));
+      if (names.length !== expectedTimes[day].length) {
+        fail(`day ${day} stop count ${names.length} != ${expectedTimes[day].length}`);
+      }
+      if (JSON.stringify(times) !== JSON.stringify(expectedTimes[day])) {
+        fail(`day ${day} times ${JSON.stringify(times)} != ${JSON.stringify(expectedTimes[day])}`);
+      }
+      if (JSON.stringify(names) !== JSON.stringify(expectedNames[day])) {
+        fail(`day ${day} names ${JSON.stringify(names)} != ${JSON.stringify(expectedNames[day])}`);
+      }
+      const alarm = await page.locator("[data-alarm]").innerText();
+      if (!alarm.includes("Computed Alarm")) fail(`day ${day} missing Computed Alarm label`);
+      const metrics = await scrollAudit(page);
+      await page.screenshot({ path: join(artifacts, shotNames[day]), fullPage: false });
+      report.push({ day, stops: names.length, ...metrics });
+      if (metrics.overflowX !== false) fail(`day ${day} overflowX`);
+      if (metrics.offscreen !== 0) fail(`day ${day} offscreen ${metrics.offscreen} ${metrics.offscreenEls.join(" | ")}`);
+      if (metrics.smallTaps !== 0) fail(`day ${day} smallTaps ${metrics.smallTaps} ${metrics.smallTapEls.join(" | ")}`);
+      if (metrics.tinyText !== 0) fail(`day ${day} tinyText ${metrics.tinyText} ${metrics.tinyTextEls.join(" | ")}`);
+    }
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Info" }).click();
+    await page.waitForSelector("[data-info]");
+    const infoMetrics = await scrollAudit(page);
+    await page.screenshot({ path: join(artifacts, "info_drawer_final.png"), fullPage: false });
+    report.push({ day: "info", ...infoMetrics });
+    if (infoMetrics.overflowX !== false) fail("info overflowX");
+    if (infoMetrics.offscreen !== 0) fail(`info offscreen ${infoMetrics.offscreen} ${infoMetrics.offscreenEls.join(" | ")}`);
+    if (infoMetrics.smallTaps !== 0) fail(`info smallTaps ${infoMetrics.smallTaps} ${infoMetrics.smallTapEls.join(" | ")}`);
+    if (infoMetrics.tinyText !== 0) fail(`info tinyText ${infoMetrics.tinyText} ${infoMetrics.tinyTextEls.join(" | ")}`);
+    const close = page.getByRole("button", { name: /close/i });
+    const box = await close.boundingBox();
+    if (!box || box.width < 44 || box.height < 44) fail("info close tap target");
+    await close.click();
+
+    const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
+    if (totalStops !== 47) fail(`expected 47 stops, got ${totalStops}`);
+    if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
+
+    const rendered = await page.content();
+    const renderedHits = scanPrivacy("rendered", rendered);
+    if (renderedHits.length) fail(`PII: ${renderedHits.join("; ")}`);
+
+    console.log(JSON.stringify({ ok: true, consoleErrors, report }, null, 2));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
