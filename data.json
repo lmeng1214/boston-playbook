@@ -1,0 +1,702 @@
+{
+  "title": "Boston · Dec 23–27",
+  "timezone": "America/New_York",
+  "info": {
+    "hotel": {
+      "name": "Aloft Boston Seaport District",
+      "address": "401 D St, Boston, MA 02210",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Aloft%20Boston%20Seaport%20District",
+      "pill": "Confirm pending"
+    },
+    "flights": [
+      {
+        "code": "B6 2388",
+        "detail": "Tue 12/22 LAX 4:30p → Wed 12/23 BOS 12:55a",
+        "confirm": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+      },
+      {
+        "code": "B6 2387",
+        "detail": "Sun 12/27 BOS 10:25p → Mon 12/28 LAX 1:59a",
+        "confirm": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+      }
+    ],
+    "mbta": "Tap contactless card / Apple Pay · Thu 12/24 Weekday · Fri 12/25 Sunday",
+    "vaultFolder": "https://drive.google.com/drive/folders/1LYavnRjh83iql9-E0pBlEnI8V0CEHEVb",
+    "vault": [
+      {
+        "label": "JetBlue Flights",
+        "href": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+      },
+      {
+        "label": "Boston Tea Party PDF",
+        "href": "https://drive.google.com/file/d/1WAlIcX-rzx4NfJM9vGli8md6eD56sr4M/view?usp=drivesdk"
+      },
+      {
+        "label": "Boston Tea Party Summary",
+        "href": "https://docs.google.com/document/d/1_XcGpKjsUAaSQ-QjlS0PylC9-MUsUYgrOz4EpYmE3WM/edit?usp=drivesdk"
+      },
+      {
+        "label": "Black Ruby Wed 4:45p",
+        "href": "https://docs.google.com/document/d/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k/edit?usp=drivesdk"
+      },
+      {
+        "label": "Art of Banksy Thu 10a",
+        "href": "https://docs.google.com/document/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/edit?usp=drivesdk"
+      },
+      {
+        "label": "Saltie Girl Thu 7:45p",
+        "href": "https://docs.google.com/document/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/edit?usp=drivesdk"
+      },
+      {
+        "label": "Gordon Ramsay Burger Fri 12p",
+        "href": "https://docs.google.com/document/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/edit?usp=drivesdk"
+      },
+      {
+        "label": "Gyu-Kaku Dorchester Fri 7p",
+        "href": "https://docs.google.com/document/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/edit?usp=drivesdk"
+      },
+      {
+        "label": "New England Aquarium Sat 9a",
+        "href": "https://docs.google.com/document/d/1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk/edit?usp=drivesdk"
+      }
+    ],
+    "mapsLists": [
+      {
+        "label": "🏃 Activities",
+        "href": "https://maps.app.goo.gl/7cZ82rabttyxs6Cr5"
+      },
+      {
+        "label": "🍔 Lunch/Dinner",
+        "href": "https://maps.app.goo.gl/siHtgq6zYekjTtLF6"
+      },
+      {
+        "label": "🍔 Breakfast",
+        "href": "https://maps.app.goo.gl/d8aRw5tUyuTwvj3f9"
+      },
+      {
+        "label": "🍰 Sweets",
+        "href": "https://maps.app.goo.gl/Kbx3p29kbjitZPbu6"
+      },
+      {
+        "label": "☕ Coffee",
+        "href": "https://maps.app.goo.gl/jmz3RsAxpdSogp5R6"
+      }
+    ]
+  },
+  "days": [
+    {
+      "n": 1,
+      "pill": "Wed 23",
+      "date": "2026-12-23",
+      "kicker": "Wed 12/23",
+      "area": "North End / Seaport",
+      "mbta": null,
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Gracenote%20Coffee%2C%2072%20High%20St%2C%20Boston%2C%20MA%2002110/Boston%20Tea%20Party%20Ships%20%26%20Museum%2C%20306%20Congress%20St%2C%20Boston%2C%20MA%2002210/Harvard%20Yard%2C%20Cambridge%2C%20MA%2002138/Harvard%20Museum%20of%20Natural%20History%2C%2026%20Oxford%20St%2C%20Cambridge%2C%20MA%2002138/Black%20Ruby%3A%20Thai%20Craft%20Burger%20%26%20Dining%2C%201790%20Massachusetts%20Ave%2C%20Cambridge%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA/Parla%2C%20230%20Hanover%20St%2C%20Boston%2C%20MA%2002113/Bova%27s%20Bakery%2C%20134%20Salem%20St%2C%20Boston%2C%20MA%2002113/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/data=!4m2!4m1!3e2",
+      "alarm": "9:00 AM",
+      "alarmExtra": null,
+      "leadTransit": null,
+      "stops": [
+        {
+          "icon": "✈️",
+          "name": "Land BOS",
+          "time": "12:55 AM",
+          "tag": "FLIGHT",
+          "note": null,
+          "warn": null,
+          "maps": null,
+          "drive": {
+            "label": "Confirm",
+            "href": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+          },
+          "transit": null
+        },
+        {
+          "icon": "🏨",
+          "name": "Check in: Aloft Seaport",
+          "time": "Flexible",
+          "tag": null,
+          "note": "401 D St · Confirm pending",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Aloft%20Boston%20Seaport%20District",
+          "drive": null,
+          "transit": "Bus 7 · 21m"
+        },
+        {
+          "icon": "☕",
+          "name": "Gracenote Coffee",
+          "time": "Flexible",
+          "tag": null,
+          "note": "72 High St · Open 7a–8p",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=6363877406812065763",
+          "drive": null,
+          "transit": "Walk · 7m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Boston Tea Party Museum Tours",
+          "time": "11:15 AM",
+          "tag": "RESERVED",
+          "note": "11:30a tour · arrive 15m early",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Boston+Tea+Party+Ships+%26+Museum%2C+306+Congress+St%2C+Boston%2C+MA+02210",
+          "drive": {
+            "label": "Ticket",
+            "href": "https://drive.google.com/file/d/1WAlIcX-rzx4NfJM9vGli8md6eD56sr4M/view?usp=drivesdk"
+          },
+          "transit": "Red Line · 24m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Harvard Yard",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Daylight before 4:15p sunset",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Harvard+Yard%2C+Cambridge%2C+MA+02138",
+          "drive": null,
+          "transit": "Walk · 6m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Harvard Museum of Natural History",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Glass Flowers · Open 9a–5p Wed only",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Harvard+Museum+of+Natural+History%2C+26+Oxford+St%2C+Cambridge%2C+MA",
+          "drive": null,
+          "transit": "Walk · 16m"
+        },
+        {
+          "icon": "🍔",
+          "name": "DINNER: Black Ruby",
+          "time": "4:45 PM",
+          "tag": "RESERVED",
+          "note": "70m table · 5m grace",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Black+Ruby+1790+Massachusetts+Ave+Cambridge+MA",
+          "drive": {
+            "label": "Confirm",
+            "href": "https://docs.google.com/document/d/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k/edit?usp=drivesdk"
+          },
+          "transit": "Red Line · 33m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Faneuil Hall Tree & Lights",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Open til 9p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Faneuil+Hall+Marketplace+Boston+MA",
+          "drive": null,
+          "transit": "Walk · 7m"
+        },
+        {
+          "icon": "🍸",
+          "name": "Drinks: Parla",
+          "time": "Flexible",
+          "tag": null,
+          "note": "d20 cocktail roulette · 4p–12a",
+          "warn": "Holiday hrs UNVERIFIED",
+          "maps": "https://maps.app.goo.gl/D8bNEk3qUGPsxa1AA",
+          "drive": null,
+          "transit": "Walk · 4m"
+        },
+        {
+          "icon": "🍰",
+          "name": "Dessert: Bova's Bakery",
+          "time": "Flexible",
+          "tag": null,
+          "note": "134 Salem St · Open 24h",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=13092351367853524995",
+          "drive": null,
+          "transit": "Orange + Bus 7 · 36m"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "pill": "Thu 24",
+      "date": "2026-12-24",
+      "kicker": "Thu 12/24",
+      "area": "Back Bay (Christmas Eve)",
+      "mbta": "MBTA: Regular Weekday",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Blank%20Street%2C%20489%20East%20Broadway%2C%20Boston%2C%20MA%2002127/The%20Art%20of%20Banksy%2C%20130%20Columbus%20Ave%2C%20Boston%2C%20MA%2002116/Public%20Garden%20Footbridge%2C%20Boston%2C%20MA/byChae%2C%20222%20Newbury%20St%2C%20Boston%2C%20MA%2002116/Futago%20Udon%2C%20508%20Park%20Dr%2C%20Boston%2C%20MA%2002115/Boston%20Public%20Library%2C%20700%20Boylston%20St%2C%20Boston%2C%20MA%2002116/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Christian%20Science%20Plaza%2C%20Boston%2C%20MA/Saltie%20Girl%2C%20279%20Dartmouth%20St%2C%20Boston%2C%20MA%2002116/data=!4m2!4m1!3e2",
+      "alarm": "7:15 AM",
+      "alarmExtra": "Computed leave: ~8:15 AM",
+      "leadTransit": "Bus 9 · 15m",
+      "stops": [
+        {
+          "icon": "☕",
+          "name": "Blank Street Coffee",
+          "time": "Flexible",
+          "tag": null,
+          "note": "489 E Broadway · 6:30a–2p · Coffee only",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Blank+Street%2C+489+East+Broadway%2C+Boston%2C+MA+02127",
+          "drive": null,
+          "transit": "Bus 9 · 26m"
+        },
+        {
+          "icon": "🏃",
+          "name": "The Art of Banksy",
+          "time": "10:00 AM",
+          "tag": "RESERVED",
+          "note": "Saunders Castle · Fever mobile ticket",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=The+Art+of+Banksy%2C+130+Columbus+Ave%2C+Boston%2C+MA+02116",
+          "drive": {
+            "label": "Ticket",
+            "href": "https://docs.google.com/document/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/edit?usp=drivesdk"
+          },
+          "transit": "Walk · 16m"
+        },
+        {
+          "icon": "📸",
+          "name": "Public Garden Footbridge Photo",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Mock newspaper photo",
+          "warn": "Vendor UNVERIFIED",
+          "maps": "https://maps.app.goo.gl/SX8X2ArD4GvHuCvX9",
+          "drive": null,
+          "transit": "Walk / Green C · 20m"
+        },
+        {
+          "icon": "🍔",
+          "name": "BREAKFAST: byChae",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Matcha cafe",
+          "warn": "Xmas Eve hrs UNVERIFIED",
+          "maps": "https://maps.google.com/?cid=15478400897164532441",
+          "drive": null,
+          "transit": null
+        },
+        {
+          "icon": "🍔",
+          "name": "LUNCH: Futago Udon",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Walk-in",
+          "warn": "Xmas Eve hrs UNVERIFIED",
+          "maps": "https://maps.app.goo.gl/RDBYayUGqDYq2cgb8",
+          "drive": null,
+          "transit": "Green C · 17m"
+        },
+        {
+          "icon": "🛍️",
+          "name": "Newbury Street",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Stroll",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Newbury+Street%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 6m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Boston Public Library (McKim)",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Closes 5p Thu · Enter by 3–4p",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=13390430939121822835",
+          "drive": null,
+          "transit": "Walk · 5m"
+        },
+        {
+          "icon": "🏃",
+          "name": "View Boston (Prudential)",
+          "time": "Flexible",
+          "tag": null,
+          "note": "360° indoor deck · Open til 10p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=View+Boston%2C+800+Boylston+St%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 11m"
+        },
+        {
+          "icon": "📸",
+          "name": "Reflecting Pool (Christian Science)",
+          "time": "Flexible",
+          "tag": null,
+          "note": "After sunset",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=10718787274391853337",
+          "drive": null,
+          "transit": "Walk · 17m"
+        },
+        {
+          "icon": "🍔",
+          "name": "DINNER: Saltie Girl",
+          "time": "7:45 PM",
+          "tag": "RESERVED",
+          "note": "Lobster roll · chowder · tiramisu",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Saltie+Girl%2C+279+Dartmouth+Street%2C+Boston%2C+MA",
+          "drive": {
+            "label": "Confirm",
+            "href": "https://docs.google.com/document/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/edit?usp=drivesdk"
+          },
+          "transit": "Bus 9 · 27m"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "pill": "Fri 25",
+      "date": "2026-12-25",
+      "kicker": "Fri 12/25",
+      "area": "Beacon Hill / South Bay (Christmas Day)",
+      "mbta": "MBTA: Sunday Schedule",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/Gordon%20Ramsay%20Burger%2C%2099%20Blackstone%20St%2C%20Boston%2C%20MA%2002109/The%20Liberty%20Hotel%2C%20215%20Charles%20St%2C%20Boston%2C%20MA%2002114/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
+      "alarm": "9:00 AM",
+      "alarmExtra": null,
+      "leadTransit": "Red Line · 27m",
+      "stops": [
+        {
+          "icon": "☕",
+          "name": "COFFEE: George Howell Coffee",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Godfrey Hotel · Open 6:30a–5p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=George+Howell+Coffee%2C+505+Washington+St%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Orange 5m · or Walk 9m"
+        },
+        {
+          "icon": "🏃",
+          "name": "City Hall + Cop Slide",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://maps.app.goo.gl/b6oHnhswAHsRfRQ17",
+          "drive": null,
+          "transit": "Walk · 4m"
+        },
+        {
+          "icon": "🍔",
+          "name": "LUNCH: Gordon Ramsay Burger",
+          "time": "12:00 PM",
+          "tag": "RESERVED",
+          "note": "99 Blackstone St · Open 11a–9p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Gordon+Ramsay+Burger+Boston+99+Blackstone+St",
+          "drive": {
+            "label": "Confirm",
+            "href": "https://docs.google.com/document/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/edit?usp=drivesdk"
+          },
+          "transit": "Green D + Red · 18m"
+        },
+        {
+          "icon": "🏃",
+          "name": "The Liberty Hotel Lobby",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Upside-down Xmas trees · Free · 24h",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=The+Liberty+Hotel%2C+215+Charles+St%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 7m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Charles River Esplanade",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Charles+River+Esplanade%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 11m"
+        },
+        {
+          "icon": "📸",
+          "name": "Beacon Hill & Acorn Street",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Acorn+Street%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 3m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Boston Common / Freedom Trail",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Boston+Common%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 8m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Chinatown",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Chinatown+Gate%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Red Line · 24m (Computed leave ~6:30 PM)"
+        },
+        {
+          "icon": "🍔",
+          "name": "DINNER: Gyu-Kaku Dorchester",
+          "time": "7:00 PM",
+          "tag": "RESERVED",
+          "note": "South Bay Center · 23 District Ave",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Gyu-Kaku+Japanese+BBQ%2C+23+District+Ave%2C+Dorchester%2C+MA",
+          "drive": {
+            "label": "Confirm",
+            "href": "https://docs.google.com/document/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/edit?usp=drivesdk"
+          },
+          "transit": "Bus 10 · 25m"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "pill": "Sat 26",
+      "date": "2026-12-26",
+      "kicker": "Sat 12/26",
+      "area": "Waterfront / Charlestown / Faneuil Hall",
+      "mbta": null,
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Little%20Wolf%20Coffee%2C%2051%20Sleeper%20St%2C%20Boston%2C%20MA/New%20England%20Aquarium%2C%201%20Central%20Wharf%2C%20Boston%2C%20MA%2002110/Boston%20Public%20Market%2C%20100%20Hanover%20St%2C%20Boston%2C%20MA%2002108/USS%20Constitution%20Museum%2C%20Charlestown%20Navy%20Yard%2C%20Boston%2C%20MA/The%20Wild%20Table%20of%20Love%2C%20Boston%2C%20MA/Forty%20Flights%2C%20Boston%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA/Boston%20Sail%20Loft%2C%2080%20Atlantic%20Ave%2C%20Boston%2C%20MA%2002110/OFFSUIT%2C%205%20Utica%20St%2C%20Boston%2C%20MA%2002111/data=!4m2!4m1!3e2",
+      "alarm": "7:05 AM",
+      "alarmExtra": "Computed leave: ~8:05 AM · arrives ~8:45 AM",
+      "leadTransit": "SL2 · 17m",
+      "stops": [
+        {
+          "icon": "☕",
+          "name": "COFFEE: Little Wolf Coffee",
+          "time": "Flexible",
+          "tag": null,
+          "note": "51 Sleeper St · Open 8a–4p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Little+Wolf+Coffee%2C+51+Sleeper+St%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 13m"
+        },
+        {
+          "icon": "🏃",
+          "name": "New England Aquarium",
+          "time": "9:00 AM",
+          "tag": "RESERVED",
+          "note": "1 Central Wharf · Mobile ticket",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=New+England+Aquarium%2C+1+Central+Wharf%2C+Boston%2C+MA+02110",
+          "drive": {
+            "label": "Ticket",
+            "href": "https://docs.google.com/document/d/1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk/edit?usp=drivesdk"
+          },
+          "transit": "Walk · 13m"
+        },
+        {
+          "icon": "☕",
+          "name": "BRUNCH: Boston Public Market",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Open 8a–8p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Boston+Public+Market%2C+100+Hanover+St%2C+Boston%2C+MA+02108",
+          "drive": null,
+          "transit": "Bus 93 · 12m"
+        },
+        {
+          "icon": "🏃",
+          "name": "USS Constitution Museum",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Museum 10a–5p · Ship til 4p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=USS+Constitution+Museum%2C+Charlestown+Navy+Yard%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 3m"
+        },
+        {
+          "icon": "📸",
+          "name": "The Wild Table of Love",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=The+Wild+Table+of+Love%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 18m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Forty Flights",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Forty+Flights%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Bus 93 · 22m"
+        },
+        {
+          "icon": "🛍️",
+          "name": "Faneuil Hall Marketplace",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Open til 9p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Faneuil+Hall+Marketplace+Boston+MA",
+          "drive": null,
+          "transit": "Walk · 6m"
+        },
+        {
+          "icon": "🍔",
+          "name": "DINNER: Boston Sail Loft",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Walk-in · Open til 10:30p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Boston+Sail+Loft%2C+80+Atlantic+Ave%2C+Boston%2C+MA+02110",
+          "drive": null,
+          "transit": "Walk 24m · or Transit 22m"
+        },
+        {
+          "icon": "🍸",
+          "name": "OFFSUIT",
+          "time": "Flexible",
+          "tag": null,
+          "note": "5 Utica St · Alley speakeasy · 4p–1a",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=OFFSUIT%2C+5+Utica+St%2C+Boston%2C+MA+02111",
+          "drive": null,
+          "transit": "SL3 · 19m (or 8m Uber)"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "pill": "Sun 27",
+      "date": "2026-12-27",
+      "kicker": "Sun 12/27",
+      "area": "BOS → LAX",
+      "mbta": null,
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Thinking%20Cup%2C%20165%20Tremont%20St%2C%20Boston%2C%20MA/Boston%20Common%20Frog%20Pond%2C%20Boston%2C%20MA/Yume%20Ga%20Arukara%2C%2070%20Pier%204%20Blvd%2C%20Boston%2C%20MA/Dorchester%20Brewing%20Company%2C%201250%20Massachusetts%20Ave%2C%20Boston%2C%20MA%2002125/SoWa%20Power%20Station%2C%20550%20Harrison%20Ave%2C%20Boston%2C%20MA%2002118/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Boston%20Logan%20International%20Airport/data=!4m2!4m1!3e2",
+      "alarm": "9:00 AM",
+      "alarmExtra": "12:00 PM checkout · 10:25 PM flight",
+      "leadTransit": null,
+      "stops": [
+        {
+          "icon": "🧳",
+          "name": "Check out & drop bags at Aloft",
+          "time": "~10:00 AM",
+          "tag": null,
+          "note": "Front desk · before 12p checkout",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Aloft%20Boston%20Seaport%20District",
+          "drive": null,
+          "transit": "Red Line · 29m"
+        },
+        {
+          "icon": "☕",
+          "name": "COFFEE: Thinking Cup",
+          "time": "Flexible",
+          "tag": null,
+          "note": "165 Tremont St · Open 7a–7p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Thinking+Cup%2C+165+Tremont+St%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 6m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Frog Pond Ice Skating",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Open 10a–9p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Frog+Pond+Boston+Common",
+          "drive": null,
+          "transit": "SL3 · 23m"
+        },
+        {
+          "icon": "🍔",
+          "name": "LUNCH: Yume Ga Arukara",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Seaport · Open 11a–9p",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=2661486295055929375",
+          "drive": null,
+          "transit": "SL3 + Fairmount · 31m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Museum of Bad Art (MOBA)",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Dorchester Brewing · 11:30a–9p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Dorchester+Brewing+Company+1250+Massachusetts+Ave+Boston+MA+02125",
+          "drive": null,
+          "transit": "Transit · 38m"
+        },
+        {
+          "icon": "🛍️",
+          "name": "SoWa Christmas Market",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Open 10a–7p (final day) · $10",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=7999833150512300792",
+          "drive": null,
+          "transit": null
+        },
+        {
+          "icon": "🍰",
+          "name": "Dessert: Snacks Box Boston",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Inside SoWa · Hot cocoa & waffles · 10a–7p",
+          "warn": null,
+          "maps": "https://maps.google.com/?cid=7999833150512300792",
+          "drive": null,
+          "transit": "Bus 9 · 29m to Aloft (grab bags) → SL1 · 25m to Logan"
+        },
+        {
+          "icon": "🍔",
+          "name": "DINNER: Light dinner / head to airport",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": null,
+          "drive": null,
+          "transit": null
+        },
+        {
+          "icon": "✈️",
+          "name": "JetBlue B6 2387",
+          "time": "10:25 PM",
+          "tag": "FLIGHT",
+          "note": "BOS Term C → LAX 1:59a (12/28)",
+          "warn": null,
+          "maps": null,
+          "drive": {
+            "label": "Confirm",
+            "href": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+          },
+          "transit": null
+        }
+      ]
+    }
+  ]
+}

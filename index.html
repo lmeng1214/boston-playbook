@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f3eee4" />
+    <title>Boston · Dec 23–27</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --paper: #f3eee4;
+        --ink: #1a1612;
+        --muted: #3f3a34;
+        --rule: #c4b6a4;
+        --brick: #b84312;
+        --harbor: #1e3344;
+        --ice: #d7e4ef;
+        --sage: #345448;
+        --card: #faf6ee;
+        --flight-bg: #dcecde;
+        --flight: #145c32;
+        --res-bg: #d9e6f4;
+        --res: #0f3d73;
+        --amber-bg: #f3e0bc;
+        --amber: #7a3e06;
+        --rail: 86px;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body {
+        margin: 0;
+        background: var(--paper);
+        overflow-x: clip;
+        overscroll-behavior-x: none;
+      }
+      body {
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 22px;
+        -webkit-text-size-adjust: 100%;
+      }
+      button, a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+        text-decoration: none;
+      }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      :focus-visible { outline: 2px solid var(--harbor); outline-offset: 2px; }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        background: var(--paper);
+        padding: env(safe-area-inset-top) 16px 10px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 52px;
+      }
+      h1 {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-size: 22px;
+        line-height: 26px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .info-btn, .close-btn, .pill, .chip, .route {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .info-btn, .close-btn {
+        padding: 0 12px;
+        border: 1.5px solid var(--harbor);
+        color: var(--harbor);
+        font-size: 15px;
+        font-weight: 650;
+        background: var(--card);
+      }
+      .days {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 4px;
+      }
+      .pill {
+        flex: 1 1 calc(33.33% - 8px);
+        padding: 0 8px;
+        border: 1.5px solid var(--rule);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .pill[aria-pressed="true"] {
+        background: var(--harbor);
+        border-color: var(--harbor);
+        color: var(--paper);
+      }
+      main {
+        padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+      }
+      .dayhead {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-left: 4px solid var(--brick);
+        padding: 12px 12px 10px;
+      }
+      .kicker {
+        margin: 0;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--brick);
+      }
+      .area {
+        margin: 2px 0 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-size: 20px;
+        line-height: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .meta-row, .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .meta-row { margin-top: 10px; }
+      .alarm {
+        margin-top: 10px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .alarm b {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-weight: 650;
+        color: var(--brick);
+      }
+      .alarm .extra {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .route {
+        margin-top: 10px;
+        width: 100%;
+        padding: 0 12px;
+        background: var(--harbor);
+        color: var(--paper);
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .tag, .warn, .mbta, .soft {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 2px 8px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .mbta, .soft {
+        background: var(--ice);
+        color: var(--harbor);
+      }
+      .tag.flight { background: var(--flight-bg); color: var(--flight); }
+      .tag.reserved { background: var(--res-bg); color: var(--res); }
+      .warn { background: var(--amber-bg); color: var(--amber); }
+      .stop {
+        margin-top: 10px;
+        background: var(--card);
+        border: 1px solid var(--rule);
+        padding: 10px 10px 8px;
+      }
+      .stop.reserved { border-left: 4px solid var(--res); }
+      .stop.flight { border-left: 4px solid var(--flight); }
+      .stop-top {
+        display: grid;
+        grid-template-columns: var(--rail) minmax(0, 1fr);
+        gap: 8px;
+        align-items: start;
+      }
+      .when {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 650;
+        color: var(--brick);
+        padding-top: 3px;
+        overflow-wrap: anywhere;
+      }
+      .when.flex { color: var(--muted); }
+      .name {
+        margin: 0;
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .note {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+      }
+      .chips { margin-top: 6px; }
+      .chip {
+        padding: 0 12px;
+        border: 1.5px solid var(--harbor);
+        color: var(--harbor);
+        font-size: 14px;
+        font-weight: 650;
+        background: var(--paper);
+      }
+      .transit {
+        margin: 8px 0 0;
+        padding: 0 8px;
+        text-align: center;
+        color: var(--sage);
+        font-size: 13px;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+      }
+      .transit span {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 8;
+        background: var(--paper);
+        overflow-y: auto;
+        overflow-x: clip;
+        padding: calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      }
+      .sheet-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 52px;
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+      }
+      .sheet h2 {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-size: 22px;
+        line-height: 26px;
+      }
+      .block {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      .block h3 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        line-height: 18px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--brick);
+      }
+      .block p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 21px;
+      }
+      .rowlink {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 44px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .rowlink span:last-child { color: var(--harbor); flex: 0 0 auto; }
+      .err { padding: 24px 16px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <h1>Boston · Dec 23–27</h1>
+        <button class="info-btn" id="infoBtn" type="button">Info</button>
+      </div>
+      <nav class="days" id="days" aria-label="Trip days"></nav>
+    </header>
+    <main id="main"></main>
+    <div class="sheet" id="sheet" hidden data-info role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <div class="sheet-top">
+        <h2 id="infoTitle">Quick Info</h2>
+        <button class="close-btn" id="closeBtn" type="button">Close</button>
+      </div>
+      <div id="infoBody"></div>
+    </div>
+    <script>
+      const daysEl = document.getElementById("days");
+      const mainEl = document.getElementById("main");
+      const sheetEl = document.getElementById("sheet");
+      const infoBody = document.getElementById("infoBody");
+      let trip = null;
+      let current = 1;
+
+      function esc(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function bostonDate() {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(new Date());
+        const pick = (type) => parts.find((part) => part.type === type).value;
+        return pick("year") + "-" + pick("month") + "-" + pick("day");
+      }
+
+      function startDay() {
+        const q = Number(new URLSearchParams(location.search).get("day"));
+        if (q >= 1 && q <= 5) return q;
+        const today = bostonDate();
+        const match = trip.days.find((day) => day.date === today);
+        return match ? match.n : 1;
+      }
+
+      function tagClass(tag) {
+        if (tag === "FLIGHT") return "tag flight";
+        if (tag === "RESERVED") return "tag reserved";
+        return "tag";
+      }
+
+      function chip(href, label) {
+        return '<a class="chip" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+      }
+
+      function transitBlock(text) {
+        return '<p class="transit"><span>Transit</span>' + esc(text) + "</p>";
+      }
+
+      function renderDays() {
+        daysEl.innerHTML = trip.days
+          .map((day) => {
+            const on = day.n === current ? "true" : "false";
+            return '<button class="pill" type="button" data-day="' + day.n + '" aria-pressed="' + on + '">' + esc(day.pill) + "</button>";
+          })
+          .join("");
+      }
+
+      function renderStop(stop, index) {
+        const timeClass = stop.time === "Flexible" ? "when flex" : "when";
+        const tag = stop.tag ? '<span class="' + tagClass(stop.tag) + '">' + esc(stop.tag) + "</span>" : "";
+        const warn = stop.warn ? '<span class="warn">' + esc(stop.warn) + "</span>" : "";
+        const maps = stop.maps ? chip(stop.maps, "Maps") : "";
+        const drive = stop.drive ? chip(stop.drive.href, stop.drive.label) : "";
+        const note = stop.note ? '<p class="note">' + esc(stop.note) + "</p>" : "";
+        const chips = tag || warn || maps || drive ? '<div class="chips">' + tag + warn + maps + drive + "</div>" : "";
+        const transit = stop.transit ? transitBlock(stop.transit) : "";
+        const kind = stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "";
+        return (
+          '<article class="stop' +
+          kind +
+          '" data-stop="' +
+          index +
+          '" data-name="' +
+          esc(stop.name) +
+          '" data-time="' +
+          esc(stop.time) +
+          '"><div class="stop-top"><div class="' +
+          timeClass +
+          '">' +
+          esc(stop.time) +
+          '</div><div><h2 class="name">' +
+          esc(stop.icon) +
+          " " +
+          esc(stop.name) +
+          "</h2>" +
+          note +
+          chips +
+          "</div></div></article>" +
+          transit
+        );
+      }
+
+      function renderDay() {
+        const day = trip.days.find((item) => item.n === current);
+        const mbta = day.mbta ? '<div class="meta-row"><span class="mbta">' + esc(day.mbta) + "</span></div>" : "";
+        const extra = day.alarmExtra ? '<span class="extra">' + esc(day.alarmExtra) + "</span>" : "";
+        const lead = day.leadTransit ? transitBlock(day.leadTransit) : "";
+        mainEl.innerHTML =
+          '<section class="dayhead"><p class="kicker">' +
+          esc(day.kicker) +
+          '</p><p class="area">' +
+          esc(day.area) +
+          "</p>" +
+          mbta +
+          '<p class="alarm" data-alarm>Computed Alarm <b>' +
+          esc(day.alarm) +
+          "</b>" +
+          extra +
+          '</p><a class="route" href="' +
+          esc(day.route) +
+          '" target="_blank" rel="noopener noreferrer">Day Route</a></section>' +
+          lead +
+          day.stops.map((stop, index) => renderStop(stop, index + 1)).join("");
+        renderDays();
+        const url = new URL(location.href);
+        url.searchParams.set("day", String(current));
+        history.replaceState(null, "", url);
+        window.scrollTo(0, 0);
+      }
+
+      function row(href, label, action) {
+        return (
+          '<a class="rowlink" href="' +
+          esc(href) +
+          '" target="_blank" rel="noopener noreferrer"><span>' +
+          esc(label) +
+          "</span><span>" +
+          esc(action) +
+          "</span></a>"
+        );
+      }
+
+      function renderInfo() {
+        const info = trip.info;
+        infoBody.innerHTML =
+          '<section class="block"><h3>Hotel</h3><p>' +
+          esc(info.hotel.name) +
+          "</p><p>" +
+          esc(info.hotel.address) +
+          '</p><div class="chips"><span class="soft">' +
+          esc(info.hotel.pill) +
+          "</span>" +
+          chip(info.hotel.maps, "Maps") +
+          "</div></section>" +
+          '<section class="block"><h3>Flights</h3>' +
+          info.flights
+            .map((flight) => row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirm"))
+            .join("") +
+          "</section>" +
+          '<section class="block"><h3>MBTA</h3><p>' +
+          esc(info.mbta) +
+          "</p></section>" +
+          '<section class="block"><h3>Confirmations Vault</h3>' +
+          row(info.vaultFolder, "Private Drive folder", "Open") +
+          info.vault.map((item) => row(item.href, item.label, "Open")).join("") +
+          "</section>" +
+          '<section class="block"><h3>Google Maps Saved Lists</h3>' +
+          info.mapsLists.map((item) => row(item.href, item.label, "Maps")).join("") +
+          "</section>";
+      }
+
+      function openInfo() {
+        renderInfo();
+        sheetEl.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeInfo() {
+        sheetEl.hidden = true;
+        document.body.style.overflow = "";
+      }
+
+      daysEl.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-day]");
+        if (!btn) return;
+        current = Number(btn.getAttribute("data-day"));
+        renderDay();
+      });
+      document.getElementById("infoBtn").addEventListener("click", openInfo);
+      document.getElementById("closeBtn").addEventListener("click", closeInfo);
+
+      fetch("./data.json", { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("data");
+          return res.json();
+        })
+        .then((data) => {
+          trip = data;
+          current = startDay();
+          renderDay();
+        })
+        .catch(() => {
+          mainEl.innerHTML = '<p class="err">Could not load data.json</p>';
+        });
+    </script>
+  </body>
+</html>
