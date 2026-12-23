@@ -227,14 +227,15 @@
         padding: 10px;
         scroll-margin-top: 112px;
       }
-      .stop.tappable { padding: 0; cursor: pointer; }
+      .stop.tappable { position: relative; cursor: pointer; }
       .stop-link {
-        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
         min-height: 44px;
-        padding: 10px;
         color: inherit;
       }
-      .stop.tappable > .chips { margin: 0 10px 10px; }
+      .stop.tappable .chip { position: relative; z-index: 2; }
       .stop.focus {
         border-color: var(--harbor);
         box-shadow: inset 0 0 0 1px var(--harbor);
@@ -515,9 +516,23 @@
         return externalLink(href, "chip", label);
       }
 
+      function travelLeg(text) {
+        const raw = String(text || "").trim();
+        const rideshare = /\b(uber|lyft|rideshare|taxi|car)\b/i.test(raw);
+        const transit = /\b(red|green|orange|blue|silver)\b|\bsl\d+\b|\bbus\b|\bmbta\b|\bfairmount\b|\btransit\b|\bline\b/i.test(raw);
+        if (rideshare && !transit) {
+          return { label: "RIDESHARE", detail: raw.replace(/^(uber|lyft|rideshare|taxi)\s*·\s*/i, "") || raw };
+        }
+        if (/^walk\b/i.test(raw) && !transit) {
+          return { label: "WALK", detail: raw.replace(/^walk\s*·\s*/i, "") };
+        }
+        return { label: "TRANSIT", detail: raw };
+      }
+
       function transitBlock(text) {
+        const leg = travelLeg(text);
         const node = make("p", "transit");
-        node.append(make("span", "", "Transit"), document.createTextNode(text));
+        node.append(make("span", "", leg.label), document.createTextNode(leg.detail));
         return node;
       }
 
@@ -575,7 +590,8 @@
         const detail = make("div");
         detail.append(make("h2", "name", stop.icon + " " + stop.name));
         if (stop.note) detail.append(make("p", "note", displayLabel(stop.note)));
-        if (stop.tag || stop.warn || (focus && focus.index === index - 1)) {
+        const drive = stop.drive ? chip(stop.drive.href, driveLabel(stop)) : null;
+        if (stop.tag || stop.warn || (focus && focus.index === index - 1) || drive) {
           const marks = make("div", "chips");
           if (stop.tag) marks.append(make("span", tagClass(stop.tag), stop.tag));
           if (stop.warn) marks.append(make("span", "warn", stop.warn));
@@ -584,21 +600,17 @@
             live.setAttribute("data-live", focus.kind);
             marks.append(live);
           }
+          if (drive) marks.append(drive);
           detail.append(marks);
         }
         top.append(detail);
 
-        const body = maps ? externalLink(maps, "stop-link") : make("div");
-        body.append(top);
-        article.append(body);
-        if (stop.drive) {
-          const drive = chip(stop.drive.href, driveLabel(stop));
-          if (drive) {
-            const actions = make("div", "chips");
-            actions.append(drive);
-            article.append(actions);
-          }
+        if (maps) {
+          const link = externalLink(maps, "stop-link");
+          link.setAttribute("aria-label", stop.name);
+          article.append(link);
         }
+        article.append(top);
 
         const nodes = [article];
         if (stop.transit) nodes.push(transitBlock(stop.transit));

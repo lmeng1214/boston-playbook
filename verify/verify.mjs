@@ -107,6 +107,64 @@ const expectedDrive = {
   },
 };
 
+const expectedLegs = {
+  1: [
+    { label: "TRANSIT", detail: "Bus 7 · 21m" },
+    { label: "WALK", detail: "7m" },
+    { label: "TRANSIT", detail: "Red Line · 24m" },
+    { label: "WALK", detail: "6m" },
+    { label: "WALK", detail: "16m" },
+    { label: "TRANSIT", detail: "Red Line · 33m" },
+    { label: "WALK", detail: "7m" },
+    { label: "WALK", detail: "4m" },
+    { label: "TRANSIT", detail: "Orange + Bus 7 · 36m" },
+  ],
+  2: [
+    { label: "TRANSIT", detail: "Bus 9 · 15m" },
+    { label: "TRANSIT", detail: "Bus 9 · 26m" },
+    { label: "WALK", detail: "16m" },
+    { label: "TRANSIT", detail: "Walk / Green C · 20m" },
+    { label: "TRANSIT", detail: "Green C · 17m" },
+    { label: "WALK", detail: "6m" },
+    { label: "WALK", detail: "5m" },
+    { label: "WALK", detail: "11m" },
+    { label: "WALK", detail: "17m" },
+    { label: "TRANSIT", detail: "Bus 9 · 27m" },
+  ],
+  3: [
+    { label: "TRANSIT", detail: "Red Line · 27m" },
+    { label: "TRANSIT", detail: "Orange 5m · or Walk 9m" },
+    { label: "WALK", detail: "4m" },
+    { label: "TRANSIT", detail: "Green D + Red · 18m" },
+    { label: "WALK", detail: "7m" },
+    { label: "WALK", detail: "11m" },
+    { label: "WALK", detail: "3m" },
+    { label: "WALK", detail: "8m" },
+    { label: "TRANSIT", detail: "Red Line · 24m (Computed leave ~6:30 PM)" },
+    { label: "TRANSIT", detail: "Bus 10 · 25m" },
+  ],
+  4: [
+    { label: "TRANSIT", detail: "SL2 · 17m" },
+    { label: "WALK", detail: "13m" },
+    { label: "WALK", detail: "13m" },
+    { label: "TRANSIT", detail: "Bus 93 · 12m" },
+    { label: "WALK", detail: "3m" },
+    { label: "WALK", detail: "18m" },
+    { label: "TRANSIT", detail: "Bus 93 · 22m" },
+    { label: "WALK", detail: "6m" },
+    { label: "TRANSIT", detail: "Walk 24m · or Transit 22m" },
+    { label: "TRANSIT", detail: "SL3 · 19m (or 8m Uber)" },
+  ],
+  5: [
+    { label: "TRANSIT", detail: "Red Line · 29m" },
+    { label: "WALK", detail: "6m" },
+    { label: "TRANSIT", detail: "SL3 · 23m" },
+    { label: "TRANSIT", detail: "SL3 + Fairmount · 31m" },
+    { label: "TRANSIT", detail: "Transit · 38m" },
+    { label: "TRANSIT", detail: "Bus 9 · 29m to Aloft (grab bags) → SL1 · 25m to Logan" },
+  ],
+};
+
 const shotNames = {
   1: "day1_wed23_swipe_now.png",
   2: "day2_thu24_swipe_now.png",
@@ -273,6 +331,13 @@ async function main() {
   mkdirSync(artifacts, { recursive: true });
   const html = existsSync(join(root, "index.html")) ? readFileSync(join(root, "index.html"), "utf8") : "";
   const json = existsSync(join(root, "data.json")) ? readFileSync(join(root, "data.json"), "utf8") : "";
+  const tripData = json ? JSON.parse(json) : { days: [] };
+  for (const day of tripData.days || []) {
+    const rawLegs = [day.leadTransit, ...(day.stops || []).map((stop) => stop.transit)].filter(Boolean);
+    if (rawLegs.length !== expectedLegs[day.n].length) {
+      fail(`day ${day.n} data legs ${rawLegs.length} != ${expectedLegs[day.n].length}`);
+    }
+  }
   const privacy = [...scanPrivacy("index.html", html), ...scanPrivacy("data.json", json)];
   if (privacy.length) fail(`PII: ${privacy.join("; ")}`);
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|data:| on[a-z]+=/i.test(html)) {
@@ -332,6 +397,54 @@ async function main() {
         } else if (stop.labels.length) {
           fail(`day ${day} ${stop.name} unexpected chips ${JSON.stringify(stop.labels)}`);
         }
+      }
+      const chipLayout = await page.$$eval("[data-stop]", (els) =>
+        els.flatMap((el) => {
+          const chip = el.querySelector(".chip");
+          if (!chip) return [];
+          const when = el.querySelector(".when").getBoundingClientRect();
+          const chipBox = chip.getBoundingClientRect();
+          const card = el.getBoundingClientRect();
+          const marks = chip.closest(".chips");
+          const badge = marks ? marks.querySelector(".tag, .warn, .live") : null;
+          const badgeBox = badge ? badge.getBoundingClientRect() : null;
+          return [
+            {
+              name: el.getAttribute("data-name"),
+              inMarks: Boolean(marks),
+              inRight: chipBox.left + 1 >= when.right,
+              sameRow: badgeBox
+                ? chipBox.top < badgeBox.bottom && chipBox.bottom > badgeBox.top
+                : chipBox.top >= when.top - 1,
+              bottomGap: Math.round(card.bottom - chipBox.bottom),
+            },
+          ];
+        })
+      );
+      for (const item of chipLayout) {
+        if (!item.inMarks) fail(`day ${day} ${item.name} chip left the badge row`);
+        if (!item.inRight) fail(`day ${day} ${item.name} chip sits under the time column`);
+        if (!item.sameRow) fail(`day ${day} ${item.name} chip is not on the badge row`);
+        if (item.bottomGap > 16) fail(`day ${day} ${item.name} leftover gap ${item.bottomGap}`);
+      }
+      const legs = await page.$$eval(".transit", (els) =>
+        els.map((el) => ({
+          label: (el.querySelector("span")?.textContent || "").trim(),
+          detail: [...el.childNodes]
+            .filter((node) => node.nodeType === Node.TEXT_NODE)
+            .map((node) => node.textContent)
+            .join("")
+            .trim(),
+        }))
+      );
+      if (JSON.stringify(legs) !== JSON.stringify(expectedLegs[day])) {
+        fail(`day ${day} legs ${JSON.stringify(legs)} != ${JSON.stringify(expectedLegs[day])}`);
+      }
+      if (legs.some((leg) => leg.label === "WALK" && /^walk\b/i.test(leg.detail))) {
+        fail(`day ${day} walk leg still repeats Walk`);
+      }
+      if (legs.some((leg) => leg.label === "TRANSIT" && /^walk\s*·/i.test(leg.detail))) {
+        fail(`day ${day} walking leg labeled TRANSIT`);
       }
       const pending = await page.locator("body").innerText();
       if (day === 1 && !pending.includes("Confirmation pending")) fail("day 1 missing Confirmation pending");
@@ -480,6 +593,21 @@ async function main() {
     if (/google\.com\/maps|maps\.app\.goo\.gl/i.test(confirmOpened)) fail(`Reservation opened Maps ${confirmOpened}`);
     await confirmPage.close();
 
+    const chipShots = [
+      { day: 1, name: "Land BOS", file: "chip_land_bos.png" },
+      { day: 1, name: "DINNER: Black Ruby", file: "chip_black_ruby.png" },
+      { day: 2, name: "DINNER: Saltie Girl", file: "chip_saltie_girl.png" },
+    ];
+    for (const shot of chipShots) {
+      await page.goto(`${base}/?day=${shot.day}`, { waitUntil: "networkidle" });
+      await page.waitForSelector("[data-stop]");
+      const card = page.locator(`[data-name="${shot.name}"]`);
+      await card.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(artifacts, shot.file), fullPage: false });
+    }
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
     await page.evaluate(() => window.scrollTo(0, 0));
     let swipePopup = false;
     const onSwipePopup = () => {
