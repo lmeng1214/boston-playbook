@@ -275,6 +275,9 @@ async function main() {
   const json = existsSync(join(root, "data.json")) ? readFileSync(join(root, "data.json"), "utf8") : "";
   const privacy = [...scanPrivacy("index.html", html), ...scanPrivacy("data.json", json)];
   if (privacy.length) fail(`PII: ${privacy.join("; ")}`);
+  if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|data:| on[a-z]+=/i.test(html)) {
+    fail("index.html still has an unsafe HTML sink or data URL");
+  }
 
   const { server, port } = await serve();
   const browser = await chromium.launch();
@@ -557,11 +560,21 @@ async function main() {
     const hrefs = await page.$$eval("a[href]", (els) => els.map((el) => el.getAttribute("href")));
     if (!hrefs.length) fail("day 1 rendered no links");
     if (hrefs.some((href) => !/^https?:\/\//i.test(href))) fail(`unsafe href ${hrefs.find((href) => !/^https?:\/\//i.test(href))}`);
+    const dayLinkAttrs = await page.$$eval("a[href]", (els) =>
+      els.map((el) => ({ href: el.getAttribute("href"), target: el.getAttribute("target"), rel: el.getAttribute("rel") }))
+    );
+    const unsafeDayLink = dayLinkAttrs.find((link) => link.target !== "_blank" || link.rel !== "noopener noreferrer");
+    if (unsafeDayLink) fail(`day link missing target/rel ${unsafeDayLink.href}`);
     await page.getByRole("button", { name: "Info" }).click();
     await page.waitForSelector("[data-info]");
     const infoHrefs = await page.$$eval("#sheet a[href]", (els) => els.map((el) => el.getAttribute("href")));
     if (!infoHrefs.length) fail("info rendered no links");
     if (infoHrefs.some((href) => !/^https?:\/\//i.test(href))) fail(`unsafe info href ${infoHrefs.find((href) => !/^https?:\/\//i.test(href))}`);
+    const infoLinkAttrs = await page.$$eval("#sheet a[href]", (els) =>
+      els.map((el) => ({ href: el.getAttribute("href"), target: el.getAttribute("target"), rel: el.getAttribute("rel") }))
+    );
+    const unsafeInfoLink = infoLinkAttrs.find((link) => link.target !== "_blank" || link.rel !== "noopener noreferrer");
+    if (unsafeInfoLink) fail(`info link missing target/rel ${unsafeInfoLink.href}`);
     await page.getByRole("button", { name: /close/i }).click();
 
     await page.route("**/data.json", async (route) => {

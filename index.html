@@ -6,7 +6,6 @@
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f3eee4" />
     <title>Boston · Dec 23–27</title>
-    <link rel="icon" href="data:," />
     <style>
       :root {
         --paper: #f3eee4;
@@ -387,14 +386,6 @@
       let swipe = null;
       let swipeBlock = false;
 
-      function esc(value) {
-        return String(value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
       function hashDay() {
         const match = /^#day([1-5])$/.exec(location.hash);
         return match ? Number(match[1]) : 0;
@@ -503,23 +494,44 @@
         }
       }
 
-      function chip(href, label) {
+      function make(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function externalLink(href, className, text) {
         const safe = safeHref(href);
-        if (!safe) return "";
-        return '<a class="chip" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+        if (!safe) return null;
+        const node = make("a", className, text);
+        node.href = safe;
+        node.target = "_blank";
+        node.rel = "noopener noreferrer";
+        return node;
+      }
+
+      function chip(href, label) {
+        return externalLink(href, "chip", label);
       }
 
       function transitBlock(text) {
-        return '<p class="transit"><span>Transit</span>' + esc(text) + "</p>";
+        const node = make("p", "transit");
+        node.append(make("span", "", "Transit"), document.createTextNode(text));
+        return node;
       }
 
       function renderDays() {
-        daysEl.innerHTML = trip.days
-          .map((day) => {
-            const on = day.n === current ? "true" : "false";
-            return '<button class="pill" type="button" data-day="' + day.n + '" aria-pressed="' + on + '" aria-selected="' + on + '">' + esc(day.pill) + "</button>";
-          })
-          .join("");
+        const buttons = trip.days.map((day) => {
+          const on = day.n === current ? "true" : "false";
+          const btn = make("button", "pill", day.pill);
+          btn.type = "button";
+          btn.setAttribute("data-day", String(day.n));
+          btn.setAttribute("aria-pressed", on);
+          btn.setAttribute("aria-selected", on);
+          return btn;
+        });
+        daysEl.replaceChildren(...buttons);
         const active = daysEl.querySelector('.pill[aria-selected="true"]');
         if (active) {
           active.scrollIntoView({
@@ -545,81 +557,77 @@
       }
 
       function renderStop(stop, index) {
-        const timeClass = stop.time === "Flexible" ? "when flex" : "when";
-        const tag = stop.tag ? '<span class="' + tagClass(stop.tag) + '">' + esc(stop.tag) + "</span>" : "";
-        const warn = stop.warn ? '<span class="warn">' + esc(stop.warn) + "</span>" : "";
-        const drive = stop.drive ? chip(stop.drive.href, driveLabel(stop)) : "";
-        const noteText = stop.note ? displayLabel(stop.note) : "";
-        const note = noteText ? '<p class="note">' + esc(noteText) + "</p>" : "";
-        const live = focus && focus.index === index - 1 ? '<span class="live" data-live="' + focus.kind + '">' + focus.kind + "</span>" : "";
-        const marks = tag || warn || live ? '<div class="chips">' + tag + warn + live + "</div>" : "";
-        const actions = drive ? '<div class="chips">' + drive + "</div>" : "";
-        const transit = stop.transit ? transitBlock(stop.transit) : "";
         const maps = safeHref(stop.maps);
-        const kind =
-          (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") +
-          (focus && focus.index === index - 1 ? " focus" : "") +
-          (maps ? " tappable" : "");
-        const body =
-          '<div class="stop-top"><div class="' +
-          timeClass +
-          '">' +
-          esc(stop.time) +
-          '</div><div><h2 class="name">' +
-          esc(stop.icon) +
-          " " +
-          esc(stop.name) +
-          "</h2>" +
-          note +
-          marks +
-          "</div></div>";
-        const linked = maps
-          ? '<a class="stop-link" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">' + body + "</a>"
-          : body;
-        const inner = linked + actions;
-        return (
-          '<article class="stop' +
-          kind +
-          '" data-stop="' +
-          index +
-          '" data-name="' +
-          esc(stop.name) +
-          '" data-time="' +
-          esc(stop.time) +
-          '"' +
-          (maps ? ' data-maps="' + esc(maps) + '"' : "") +
-          ">" +
-          inner +
-          "</article>" +
-          transit
+        const article = make(
+          "article",
+          "stop" +
+            (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") +
+            (focus && focus.index === index - 1 ? " focus" : "") +
+            (maps ? " tappable" : "")
         );
+        article.setAttribute("data-stop", String(index));
+        article.setAttribute("data-name", stop.name);
+        article.setAttribute("data-time", stop.time);
+        if (maps) article.setAttribute("data-maps", maps);
+
+        const top = make("div", "stop-top");
+        top.append(make("div", stop.time === "Flexible" ? "when flex" : "when", stop.time));
+        const detail = make("div");
+        detail.append(make("h2", "name", stop.icon + " " + stop.name));
+        if (stop.note) detail.append(make("p", "note", displayLabel(stop.note)));
+        if (stop.tag || stop.warn || (focus && focus.index === index - 1)) {
+          const marks = make("div", "chips");
+          if (stop.tag) marks.append(make("span", tagClass(stop.tag), stop.tag));
+          if (stop.warn) marks.append(make("span", "warn", stop.warn));
+          if (focus && focus.index === index - 1) {
+            const live = make("span", "live", focus.kind);
+            live.setAttribute("data-live", focus.kind);
+            marks.append(live);
+          }
+          detail.append(marks);
+        }
+        top.append(detail);
+
+        const body = maps ? externalLink(maps, "stop-link") : make("div");
+        body.append(top);
+        article.append(body);
+        if (stop.drive) {
+          const drive = chip(stop.drive.href, driveLabel(stop));
+          if (drive) {
+            const actions = make("div", "chips");
+            actions.append(drive);
+            article.append(actions);
+          }
+        }
+
+        const nodes = [article];
+        if (stop.transit) nodes.push(transitBlock(stop.transit));
+        return nodes;
       }
 
       function renderDay(dir, mode) {
         const day = trip.days.find((item) => item.n === current);
-        const mbta = day.mbta ? '<div class="meta-row"><span class="mbta">' + esc(day.mbta) + "</span></div>" : "";
-        const extra = day.alarmExtra ? '<span class="extra">' + esc(day.alarmExtra) + "</span>" : "";
-        const lead = day.leadTransit ? transitBlock(day.leadTransit) : "";
-        const route = safeHref(day.route);
-        const routeLink = route
-          ? '<a class="route" href="' + esc(route) + '" target="_blank" rel="noopener noreferrer">Day Route</a>'
-          : "";
-        mainEl.innerHTML =
-          '<section class="dayhead"><p class="kicker">' +
-          esc(day.kicker) +
-          '</p><p class="area">' +
-          esc(day.area) +
-          "</p>" +
-          mbta +
-          '<p class="alarm" data-alarm>Computed Alarm <b>' +
-          esc(day.alarm) +
-          "</b>" +
-          extra +
-          "</p>" +
-          routeLink +
-          "</section>" +
-          lead +
-          day.stops.map((stop, index) => renderStop(stop, index + 1)).join("");
+        const head = make("section", "dayhead");
+        head.append(make("p", "kicker", day.kicker), make("p", "area", day.area));
+        if (day.mbta) {
+          const meta = make("div", "meta-row");
+          meta.append(make("span", "mbta", day.mbta));
+          head.append(meta);
+        }
+        const alarm = make("p", "alarm");
+        alarm.setAttribute("data-alarm", "");
+        alarm.append(document.createTextNode("Computed Alarm "), make("b", "", day.alarm));
+        if (day.alarmExtra) alarm.append(make("span", "extra", day.alarmExtra));
+        head.append(alarm);
+        const route = externalLink(day.route, "route", "Day Route");
+        if (route) head.append(route);
+
+        const nodes = [head];
+        if (day.leadTransit) nodes.push(transitBlock(day.leadTransit));
+        day.stops.forEach((stop, index) => {
+          nodes.push(...renderStop(stop, index + 1));
+        });
+        mainEl.replaceChildren(...nodes);
         renderDays();
         const url = new URL(location.href);
         url.hash = "day" + current;
@@ -645,46 +653,52 @@
       }
 
       function row(href, label, action) {
-        const safe = safeHref(href);
-        if (!safe) return "";
-        return (
-          '<a class="rowlink" href="' +
-          esc(safe) +
-          '" target="_blank" rel="noopener noreferrer"><span>' +
-          esc(label) +
-          "</span><span>" +
-          esc(action) +
-          "</span></a>"
-        );
+        const node = externalLink(href, "rowlink");
+        if (!node) return null;
+        node.append(make("span", "", label), make("span", "", action));
+        return node;
+      }
+
+      function infoBlock(title) {
+        const section = make("section", "block");
+        section.append(make("h3", "", title));
+        return section;
       }
 
       function renderInfo() {
         const info = trip.info;
-        infoBody.innerHTML =
-          '<section class="block"><h3>Hotel</h3><p>' +
-          esc(info.hotel.name) +
-          "</p><p>" +
-          esc(info.hotel.address) +
-          '</p><div class="chips"><span class="soft">' +
-          esc(displayLabel(info.hotel.pill)) +
-          "</span>" +
-          chip(info.hotel.maps, "Maps") +
-          "</div></section>" +
-          '<section class="block"><h3>Flights</h3>' +
-          info.flights
-            .map((flight) => row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirmation"))
-            .join("") +
-          "</section>" +
-          '<section class="block"><h3>MBTA</h3><p>' +
-          esc(info.mbta) +
-          "</p></section>" +
-          '<section class="block"><h3>Confirmations Vault</h3>' +
-          row(info.vaultFolder, "Private Drive folder", "Open") +
-          info.vault.map((item) => row(item.href, item.label, "Open")).join("") +
-          "</section>" +
-          '<section class="block"><h3>Google Maps Saved Lists</h3>' +
-          info.mapsLists.map((item) => row(item.href, item.label, "Maps")).join("") +
-          "</section>";
+        const hotel = infoBlock("Hotel");
+        hotel.append(make("p", "", info.hotel.name), make("p", "", info.hotel.address));
+        const hotelChips = make("div", "chips");
+        hotelChips.append(make("span", "soft", displayLabel(info.hotel.pill)));
+        const hotelMaps = chip(info.hotel.maps, "Maps");
+        if (hotelMaps) hotelChips.append(hotelMaps);
+        hotel.append(hotelChips);
+
+        const flights = infoBlock("Flights");
+        info.flights.forEach((flight) => {
+          const item = row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirmation");
+          if (item) flights.append(item);
+        });
+
+        const mbta = infoBlock("MBTA");
+        mbta.append(make("p", "", info.mbta));
+
+        const vault = infoBlock("Confirmations Vault");
+        const folder = row(info.vaultFolder, "Private Drive folder", "Open");
+        if (folder) vault.append(folder);
+        info.vault.forEach((item) => {
+          const link = row(item.href, item.label, "Open");
+          if (link) vault.append(link);
+        });
+
+        const maps = infoBlock("Google Maps Saved Lists");
+        info.mapsLists.forEach((item) => {
+          const link = row(item.href, item.label, "Maps");
+          if (link) maps.append(link);
+        });
+
+        infoBody.replaceChildren(hotel, flights, mbta, vault, maps);
       }
 
       function openInfo() {
@@ -779,7 +793,7 @@
           renderDay(0, focus ? "focus" : "top");
         })
         .catch(() => {
-          mainEl.innerHTML = '<p class="err">Could not load data.json</p>';
+          mainEl.replaceChildren(make("p", "err", "Could not load data.json"));
         });
     </script>
   </body>
