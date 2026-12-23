@@ -85,6 +85,28 @@ const expectedNames = {
   ],
 };
 
+const expectedDrive = {
+  1: {
+    "Land BOS": "Confirmation",
+    "Boston Tea Party Museum Tours": "Ticket",
+    "DINNER: Black Ruby": "Reservation",
+  },
+  2: {
+    "The Art of Banksy": "Ticket",
+    "DINNER: Saltie Girl": "Reservation",
+  },
+  3: {
+    "LUNCH: Gordon Ramsay Burger": "Reservation",
+    "DINNER: Gyu-Kaku Dorchester": "Reservation",
+  },
+  4: {
+    "New England Aquarium": "Ticket",
+  },
+  5: {
+    "JetBlue B6 2387": "Confirmation",
+  },
+};
+
 const shotNames = {
   1: "day1_wed23_swipe_now.png",
   2: "day2_thu24_swipe_now.png",
@@ -289,6 +311,27 @@ async function main() {
       if (JSON.stringify(names) !== JSON.stringify(expectedNames[day])) {
         fail(`day ${day} names ${JSON.stringify(names)} != ${JSON.stringify(expectedNames[day])}`);
       }
+      const drives = await page.$$eval("[data-stop]", (els) =>
+        els.map((el) => ({
+          name: el.getAttribute("data-name"),
+          labels: [...el.querySelectorAll(".chip")].map((chip) => chip.textContent.trim()),
+        }))
+      );
+      for (const stop of drives) {
+        if (stop.labels.some((label) => label === "Confirm" || label === "Maps")) {
+          fail(`day ${day} ${stop.name} chip ${stop.labels.join(",")}`);
+        }
+        const want = expectedDrive[day][stop.name];
+        if (want) {
+          if (stop.labels.length !== 1 || stop.labels[0] !== want) {
+            fail(`day ${day} ${stop.name} chips ${JSON.stringify(stop.labels)} != ${want}`);
+          }
+        } else if (stop.labels.length) {
+          fail(`day ${day} ${stop.name} unexpected chips ${JSON.stringify(stop.labels)}`);
+        }
+      }
+      const pending = await page.locator("body").innerText();
+      if (day === 1 && !pending.includes("Confirmation pending")) fail("day 1 missing Confirmation pending");
       const alarm = await page.locator("[data-alarm]").innerText();
       if (!alarm.includes("Computed Alarm")) fail(`day ${day} missing Computed Alarm label`);
       const dayBar = await page.evaluate(() => {
@@ -420,18 +463,18 @@ async function main() {
     await coffeePage.close();
 
     const dinner = page.locator('[data-name="DINNER: Black Ruby"]');
-    const confirmChip = dinner.locator(".chip", { hasText: /^Confirmation$/ });
-    if ((await confirmChip.count()) !== 1) fail("Black Ruby missing Confirmation chip");
+    const confirmChip = dinner.locator(".chip", { hasText: /^Reservation$/ });
+    if ((await confirmChip.count()) !== 1) fail("Black Ruby missing Reservation chip");
     const confirmBox = await confirmChip.boundingBox();
-    if (!confirmBox || confirmBox.width < 44 || confirmBox.height < 44) fail("Confirmation tap target");
+    if (!confirmBox || confirmBox.width < 44 || confirmBox.height < 44) fail("Reservation tap target");
     const confirmHref = await confirmChip.getAttribute("href");
-    if (!confirmHref || !/docs\.google\.com|drive\.google\.com/i.test(confirmHref)) fail(`Confirmation href ${confirmHref}`);
+    if (!confirmHref || !/docs\.google\.com|drive\.google\.com/i.test(confirmHref)) fail(`Reservation href ${confirmHref}`);
     const confirmPopup = page.waitForEvent("popup");
     await confirmChip.click();
     const confirmPage = await confirmPopup;
     await confirmPage.waitForLoadState("domcontentloaded");
     const confirmOpened = confirmPage.url();
-    if (/google\.com\/maps|maps\.app\.goo\.gl/i.test(confirmOpened)) fail(`Confirmation opened Maps ${confirmOpened}`);
+    if (/google\.com\/maps|maps\.app\.goo\.gl/i.test(confirmOpened)) fail(`Reservation opened Maps ${confirmOpened}`);
     await confirmPage.close();
 
     await page.evaluate(() => window.scrollTo(0, 0));

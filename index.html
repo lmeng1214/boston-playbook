@@ -536,11 +536,19 @@
           .replace(/\bConfirm\b/g, "Confirmation");
       }
 
+      function driveLabel(stop) {
+        const label = stop.drive && stop.drive.label;
+        if (label === "Ticket") return "Ticket";
+        if (/Black Ruby|Saltie Girl|Gordon Ramsay Burger|Gyu-Kaku/.test(stop.name)) return "Reservation";
+        if (label === "Confirm" || label === "Confirmation") return "Confirmation";
+        return displayLabel(label);
+      }
+
       function renderStop(stop, index) {
         const timeClass = stop.time === "Flexible" ? "when flex" : "when";
         const tag = stop.tag ? '<span class="' + tagClass(stop.tag) + '">' + esc(stop.tag) + "</span>" : "";
         const warn = stop.warn ? '<span class="warn">' + esc(stop.warn) + "</span>" : "";
-        const drive = stop.drive ? chip(stop.drive.href, displayLabel(stop.drive.label)) : "";
+        const drive = stop.drive ? chip(stop.drive.href, driveLabel(stop)) : "";
         const noteText = stop.note ? displayLabel(stop.note) : "";
         const note = noteText ? '<p class="note">' + esc(noteText) + "</p>" : "";
         const live = focus && focus.index === index - 1 ? '<span class="live" data-live="' + focus.kind + '">' + focus.kind + "</span>" : "";
