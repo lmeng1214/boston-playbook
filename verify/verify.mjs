@@ -142,10 +142,11 @@ async function audit(page) {
       if (style.display === "none" || style.visibility === "hidden") continue;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) continue;
-      if ((style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) {
+      const inDays = el.id === "days" || el.closest("#days");
+      if (!inDays && (style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) {
         overflowX = true;
       }
-      if (rect.right > vw + 1 || rect.left < -1) {
+      if (!inDays && (rect.right > vw + 1 || rect.left < -1)) {
         offscreen += 1;
         if (offscreenEls.length < 8) offscreenEls.push(`${el.tagName}.${el.className}`.slice(0, 80));
       }
@@ -290,6 +291,27 @@ async function main() {
       }
       const alarm = await page.locator("[data-alarm]").innerText();
       if (!alarm.includes("Computed Alarm")) fail(`day ${day} missing Computed Alarm label`);
+      const dayBar = await page.evaluate(() => {
+        const days = document.getElementById("days");
+        const style = getComputedStyle(days);
+        const active = days.querySelector('.pill[aria-selected="true"]');
+        const header = document.querySelector("header").getBoundingClientRect();
+        return {
+          wrap: style.flexWrap,
+          overflowX: style.overflowX,
+          pageOverflow: document.documentElement.scrollWidth > window.innerWidth + 1 || document.body.scrollWidth > window.innerWidth + 1,
+          barScrolls: days.scrollWidth > days.clientWidth + 1,
+          activeVisible: active ? active.getBoundingClientRect().left >= -1 && active.getBoundingClientRect().right <= window.innerWidth + 1 : false,
+          headerHeight: Math.round(header.height),
+        };
+      });
+      if (dayBar.wrap !== "nowrap") fail(`day ${day} day bar wraps`);
+      if (dayBar.overflowX !== "auto" && dayBar.overflowX !== "scroll") fail(`day ${day} day bar overflow ${dayBar.overflowX}`);
+      if (dayBar.pageOverflow) fail(`day ${day} page overflowX`);
+      if (dayBar.barScrolls && dayBar.overflowX !== "auto" && dayBar.overflowX !== "scroll") {
+        fail(`day ${day} overflowing day bar is not scrollable`);
+      }
+      if (!dayBar.activeVisible) fail(`day ${day} active pill not in view`);
       const fonts = await page.evaluate(() => {
         const header = getComputedStyle(document.querySelector("h1")).fontFamily;
         const picks = ["body", "h1", ".pill", ".when", ".name", ".note", ".chip", ".info-btn", ".route"];
@@ -341,6 +363,18 @@ async function main() {
     await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
     await page.waitForSelector("[data-stop]");
     if ((await activeDay(page)) !== "1") fail("swipe setup day 1");
+    const dayBox = await page.locator("#days").boundingBox();
+    if (!dayBox) fail("day bar missing");
+    const dayClient = await page.context().newCDPSession(page);
+    const dayX = Math.round(dayBox.x + dayBox.width - 24);
+    const dayY = Math.round(dayBox.y + dayBox.height / 2);
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: dayX, y: dayY }] });
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dayX - 40, y: dayY }] });
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dayX - 90, y: dayY }] });
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await dayClient.detach();
+    await page.waitForTimeout(200);
+    if ((await activeDay(page)) !== "1") fail("day bar swipe changed days");
     await touchSwipe(page, -80, 4);
     await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2");
     if ((await activeDay(page)) !== "2") fail("swipe left did not switch Day 1 -> Day 2");

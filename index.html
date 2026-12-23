@@ -60,7 +60,7 @@
         top: 0;
         z-index: 4;
         background: var(--paper);
-        padding: env(safe-area-inset-top) 16px 10px;
+        padding: env(safe-area-inset-top) 16px 8px;
         border-bottom: 1px solid var(--rule);
       }
       .top {
@@ -68,7 +68,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        min-height: 52px;
+        min-height: 44px;
       }
       h1 {
         margin: 0;
@@ -95,18 +95,23 @@
       }
       .days {
         display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 4px;
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding-top: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
       }
+      .days::-webkit-scrollbar { display: none; }
       .pill {
-        flex: 1 1 calc(33.33% - 8px);
-        padding: 0 8px;
+        flex: 0 0 auto;
+        padding: 0 10px;
         border: 1.5px solid var(--rule);
         background: var(--card);
         color: var(--ink);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 650;
+        white-space: nowrap;
       }
       .pill[aria-pressed="true"],
       .pill[aria-selected="true"] {
@@ -221,7 +226,7 @@
         background: var(--card);
         border: 1px solid var(--rule);
         padding: 10px;
-        scroll-margin-top: 172px;
+        scroll-margin-top: 112px;
       }
       .stop.tappable { padding: 0; cursor: pointer; }
       .stop-link {
@@ -515,6 +520,14 @@
             return '<button class="pill" type="button" data-day="' + day.n + '" aria-pressed="' + on + '" aria-selected="' + on + '">' + esc(day.pill) + "</button>";
           })
           .join("");
+        const active = daysEl.querySelector('.pill[aria-selected="true"]');
+        if (active) {
+          active.scrollIntoView({
+            inline: "center",
+            block: "nearest",
+            behavior: reducedMotion() ? "auto" : "smooth",
+          });
+        }
       }
 
       function displayLabel(label) {
