@@ -333,6 +333,35 @@ async function main() {
           fail(`day ${day} ${stop.name} unexpected chips ${JSON.stringify(stop.labels)}`);
         }
       }
+      const chipLayout = await page.$$eval("[data-stop]", (els) =>
+        els.flatMap((el) => {
+          const chip = el.querySelector(".chip");
+          if (!chip) return [];
+          const when = el.querySelector(".when").getBoundingClientRect();
+          const chipBox = chip.getBoundingClientRect();
+          const card = el.getBoundingClientRect();
+          const marks = chip.closest(".chips");
+          const badge = marks ? marks.querySelector(".tag, .warn, .live") : null;
+          const badgeBox = badge ? badge.getBoundingClientRect() : null;
+          return [
+            {
+              name: el.getAttribute("data-name"),
+              inMarks: Boolean(marks),
+              inRight: chipBox.left + 1 >= when.right,
+              sameRow: badgeBox
+                ? chipBox.top < badgeBox.bottom && chipBox.bottom > badgeBox.top
+                : chipBox.top >= when.top - 1,
+              bottomGap: Math.round(card.bottom - chipBox.bottom),
+            },
+          ];
+        })
+      );
+      for (const item of chipLayout) {
+        if (!item.inMarks) fail(`day ${day} ${item.name} chip left the badge row`);
+        if (!item.inRight) fail(`day ${day} ${item.name} chip sits under the time column`);
+        if (!item.sameRow) fail(`day ${day} ${item.name} chip is not on the badge row`);
+        if (item.bottomGap > 16) fail(`day ${day} ${item.name} leftover gap ${item.bottomGap}`);
+      }
       const pending = await page.locator("body").innerText();
       if (day === 1 && !pending.includes("Confirmation pending")) fail("day 1 missing Confirmation pending");
       const alarm = await page.locator("[data-alarm]").innerText();
@@ -480,6 +509,21 @@ async function main() {
     if (/google\.com\/maps|maps\.app\.goo\.gl/i.test(confirmOpened)) fail(`Reservation opened Maps ${confirmOpened}`);
     await confirmPage.close();
 
+    const chipShots = [
+      { day: 1, name: "Land BOS", file: "chip_land_bos.png" },
+      { day: 1, name: "DINNER: Black Ruby", file: "chip_black_ruby.png" },
+      { day: 2, name: "DINNER: Saltie Girl", file: "chip_saltie_girl.png" },
+    ];
+    for (const shot of chipShots) {
+      await page.goto(`${base}/?day=${shot.day}`, { waitUntil: "networkidle" });
+      await page.waitForSelector("[data-stop]");
+      const card = page.locator(`[data-name="${shot.name}"]`);
+      await card.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(artifacts, shot.file), fullPage: false });
+    }
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
     await page.evaluate(() => window.scrollTo(0, 0));
     let swipePopup = false;
     const onSwipePopup = () => {
