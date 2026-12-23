@@ -1,2 +1,4 @@
 verify/node_modules/
 verify/package-lock.json
+*.png
+.playwright-mcp/
