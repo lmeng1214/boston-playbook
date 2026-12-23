@@ -516,9 +516,23 @@
         return externalLink(href, "chip", label);
       }
 
+      function travelLeg(text) {
+        const raw = String(text || "").trim();
+        const rideshare = /\b(uber|lyft|rideshare|taxi|car)\b/i.test(raw);
+        const transit = /\b(red|green|orange|blue|silver)\b|\bsl\d+\b|\bbus\b|\bmbta\b|\bfairmount\b|\btransit\b|\bline\b/i.test(raw);
+        if (rideshare && !transit) {
+          return { label: "RIDESHARE", detail: raw.replace(/^(uber|lyft|rideshare|taxi)\s*·\s*/i, "") || raw };
+        }
+        if (/^walk\b/i.test(raw) && !transit) {
+          return { label: "WALK", detail: raw.replace(/^walk\s*·\s*/i, "") };
+        }
+        return { label: "TRANSIT", detail: raw };
+      }
+
       function transitBlock(text) {
+        const leg = travelLeg(text);
         const node = make("p", "transit");
-        node.append(make("span", "", "Transit"), document.createTextNode(text));
+        node.append(make("span", "", leg.label), document.createTextNode(leg.detail));
         return node;
       }
 
