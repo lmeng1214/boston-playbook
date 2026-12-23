@@ -86,11 +86,11 @@ const expectedNames = {
 };
 
 const shotNames = {
-  1: "day1_wed23_final.png",
-  2: "day2_thu24_final.png",
-  3: "day3_fri25_final.png",
-  4: "day4_sat26_final.png",
-  5: "day5_sun27_final.png",
+  1: "day1_wed23_swipe_now.png",
+  2: "day2_thu24_swipe_now.png",
+  3: "day3_fri25_swipe_now.png",
+  4: "day4_sat26_swipe_now.png",
+  5: "day5_sun27_swipe_now.png",
 };
 
 function serve() {
@@ -217,6 +217,35 @@ function fail(msg) {
   throw new Error(msg);
 }
 
+async function activeDay(page) {
+  return page.locator('.pill[aria-selected="true"]').getAttribute("data-day");
+}
+
+async function touchSwipe(page, dx, dy) {
+  const box = await page.locator("main").boundingBox();
+  if (!box) fail("main missing for swipe");
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + Math.min(220, Math.max(80, box.height / 3)));
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: x + Math.round(dx / 2), y: y + Math.round(dy / 2) }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: x + dx, y: y + dy }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await client.detach();
+}
+
 async function main() {
   mkdirSync(artifacts, { recursive: true });
   const html = existsSync(join(root, "index.html")) ? readFileSync(join(root, "index.html"), "utf8") : "";
@@ -274,7 +303,7 @@ async function main() {
     await page.getByRole("button", { name: "Info" }).click();
     await page.waitForSelector("[data-info]");
     const infoMetrics = await scrollAudit(page);
-    await page.screenshot({ path: join(artifacts, "info_drawer_final.png"), fullPage: false });
+    await page.screenshot({ path: join(artifacts, "info_drawer_swipe_now.png"), fullPage: false });
     report.push({ day: "info", ...infoMetrics });
     if (infoMetrics.overflowX !== false) fail("info overflowX");
     if (infoMetrics.offscreen !== 0) fail(`info offscreen ${infoMetrics.offscreen} ${infoMetrics.offscreenEls.join(" | ")}`);
@@ -284,6 +313,79 @@ async function main() {
     const box = await close.boundingBox();
     if (!box || box.width < 44 || box.height < 44) fail("info close tap target");
     await close.click();
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    if ((await activeDay(page)) !== "1") fail("swipe setup day 1");
+    await touchSwipe(page, -80, 4);
+    await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2");
+    if ((await activeDay(page)) !== "2") fail("swipe left did not switch Day 1 -> Day 2");
+    if (!page.url().includes("#day2")) fail(`swipe left hash ${page.url()}`);
+    const afterLeft = await audit(page);
+    if (afterLeft.overflowX !== false) fail("swipe left overflowX");
+    if (afterLeft.offscreen !== 0) fail(`swipe left offscreen ${afterLeft.offscreen}`);
+
+    await touchSwipe(page, 80, -3);
+    await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "1");
+    if ((await activeDay(page)) !== "1") fail("swipe right did not switch Day 2 -> Day 1");
+    if (!page.url().includes("#day1")) fail(`swipe right hash ${page.url()}`);
+    const afterRight = await audit(page);
+    if (afterRight.overflowX !== false) fail("swipe right overflowX");
+    if (afterRight.offscreen !== 0) fail(`swipe right offscreen ${afterRight.offscreen}`);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await touchSwipe(page, 8, -140);
+    await page.waitForTimeout(200);
+    if ((await activeDay(page)) !== "1") fail("vertical scroll switched days");
+    const scrolled = await page.evaluate(() => window.scrollY);
+    if (scrolled < 20) fail(`vertical swipe did not scroll, scrollY=${scrolled}`);
+    report.push({
+      swipe: {
+        leftToDay2: true,
+        rightToDay1: true,
+        verticalKeptDay1: true,
+        verticalScrollY: scrolled,
+        afterLeft,
+        afterRight,
+      },
+    });
+
+    await page.goto(`${base}/?now=2026-12-24T10:15`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    if ((await activeDay(page)) !== "2") fail(`now Day 2 expected, got ${await activeDay(page)}`);
+    const banksy = page.locator('[data-name="The Art of Banksy"]');
+    await banksy.waitFor();
+    const live = await banksy.locator("[data-live]").innerText();
+    if (live !== "NOW" && live !== "NEXT") fail(`Banksy live pill ${live}`);
+    await page.waitForFunction(() => {
+      const card = document.querySelector('[data-name="The Art of Banksy"]');
+      if (!card) return false;
+      const rect = card.getBoundingClientRect();
+      return window.scrollY > 40 && rect.top < window.innerHeight && rect.bottom > 0;
+    });
+    const nowScroll = await page.evaluate(() => window.scrollY);
+    await page.screenshot({ path: join(artifacts, "now_day2_banksy.png"), fullPage: false });
+    const nowMetrics = await audit(page);
+    if (nowMetrics.overflowX !== false) fail("now Day 2 overflowX");
+    if (nowMetrics.offscreen !== 0) fail(`now Day 2 offscreen ${nowMetrics.offscreen}`);
+
+    await page.goto(`${base}/?now=2026-12-22T20:00`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    if ((await activeDay(page)) !== "1") fail(`pre-trip expected Day 1, got ${await activeDay(page)}`);
+    const preScroll = await page.evaluate(() => window.scrollY);
+    if (preScroll > 2) fail(`pre-trip scrolled to ${preScroll}`);
+    const liveCount = await page.locator("[data-live]").count();
+    if (liveCount !== 0) fail("pre-trip showed NOW/NEXT");
+    await page.screenshot({ path: join(artifacts, "now_pretrip_day1.png"), fullPage: false });
+    report.push({
+      now: {
+        day2Banksy: live,
+        day2ScrollY: nowScroll,
+        preTripDay1: true,
+        preTripScrollY: preScroll,
+        preTripLive: liveCount,
+      },
+    });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
     if (totalStops !== 47) fail(`expected 47 stops, got ${totalStops}`);
