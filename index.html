@@ -24,7 +24,8 @@
         --res: #0f3d73;
         --amber-bg: #f3e0bc;
         --amber: #7a3e06;
-        --rail: 86px;
+        --rail: 92px;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
@@ -36,13 +37,15 @@
       }
       body {
         color: var(--ink);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: var(--serif);
         font-size: 16px;
         line-height: 22px;
+        font-variant-numeric: lining-nums tabular-nums;
         -webkit-text-size-adjust: 100%;
       }
-      button, a {
+      button, a, input, textarea, select {
         font: inherit;
+        font-family: inherit;
         color: inherit;
         background: none;
         border: 0;
@@ -57,7 +60,7 @@
         top: 0;
         z-index: 4;
         background: var(--paper);
-        padding: env(safe-area-inset-top) 16px 10px;
+        padding: env(safe-area-inset-top) 16px 8px;
         border-bottom: 1px solid var(--rule);
       }
       .top {
@@ -65,11 +68,11 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        min-height: 52px;
+        min-height: 44px;
       }
       h1 {
         margin: 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-family: var(--serif);
         font-size: 22px;
         line-height: 26px;
         font-weight: 700;
@@ -92,18 +95,23 @@
       }
       .days {
         display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 4px;
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding-top: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
       }
+      .days::-webkit-scrollbar { display: none; }
       .pill {
-        flex: 1 1 calc(33.33% - 8px);
-        padding: 0 8px;
+        flex: 0 0 auto;
+        padding: 0 10px;
         border: 1.5px solid var(--rule);
         background: var(--card);
         color: var(--ink);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 650;
+        white-space: nowrap;
       }
       .pill[aria-pressed="true"],
       .pill[aria-selected="true"] {
@@ -144,7 +152,7 @@
       }
       .area {
         margin: 2px 0 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-family: var(--serif);
         font-size: 20px;
         line-height: 24px;
         font-weight: 700;
@@ -163,8 +171,9 @@
         line-height: 20px;
       }
       .alarm b {
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-family: var(--serif);
         font-weight: 650;
+        font-variant-numeric: lining-nums tabular-nums;
         color: var(--brick);
       }
       .alarm .extra {
@@ -216,9 +225,17 @@
         margin-top: 10px;
         background: var(--card);
         border: 1px solid var(--rule);
-        padding: 10px 10px 8px;
-        scroll-margin-top: 172px;
+        padding: 10px;
+        scroll-margin-top: 112px;
       }
+      .stop.tappable { padding: 0; cursor: pointer; }
+      .stop-link {
+        display: block;
+        min-height: 44px;
+        padding: 10px;
+        color: inherit;
+      }
+      .stop.tappable > .chips { margin: 0 10px 10px; }
       .stop.focus {
         border-color: var(--harbor);
         box-shadow: inset 0 0 0 1px var(--harbor);
@@ -232,10 +249,12 @@
         align-items: start;
       }
       .when {
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-family: var(--serif);
         font-size: 12px;
         line-height: 16px;
         font-weight: 650;
+        font-variant-numeric: lining-nums tabular-nums;
+        letter-spacing: -0.01em;
         color: var(--brick);
         padding-top: 3px;
         overflow-wrap: anywhere;
@@ -302,7 +321,7 @@
       }
       .sheet h2 {
         margin: 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+        font-family: var(--serif);
         font-size: 22px;
         line-height: 26px;
       }
@@ -366,6 +385,7 @@
       let current = 1;
       let focus = null;
       let swipe = null;
+      let swipeBlock = false;
 
       function esc(value) {
         return String(value)
@@ -471,8 +491,22 @@
         return "tag";
       }
 
+      function safeHref(href) {
+        const raw = String(href || "");
+        if (!/^https?:\/\//i.test(raw)) return "";
+        try {
+          const url = new URL(raw);
+          if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+          return url.href;
+        } catch (err) {
+          return "";
+        }
+      }
+
       function chip(href, label) {
-        return '<a class="chip" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+        const safe = safeHref(href);
+        if (!safe) return "";
+        return '<a class="chip" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
       }
 
       function transitBlock(text) {
@@ -486,29 +520,48 @@
             return '<button class="pill" type="button" data-day="' + day.n + '" aria-pressed="' + on + '" aria-selected="' + on + '">' + esc(day.pill) + "</button>";
           })
           .join("");
+        const active = daysEl.querySelector('.pill[aria-selected="true"]');
+        if (active) {
+          active.scrollIntoView({
+            inline: "center",
+            block: "nearest",
+            behavior: reducedMotion() ? "auto" : "smooth",
+          });
+        }
+      }
+
+      function displayLabel(label) {
+        return String(label || "")
+          .replace(/Confirm pending/g, "Confirmation pending")
+          .replace(/\bConfirm\b/g, "Confirmation");
+      }
+
+      function driveLabel(stop) {
+        const label = stop.drive && stop.drive.label;
+        if (label === "Ticket") return "Ticket";
+        if (/Black Ruby|Saltie Girl|Gordon Ramsay Burger|Gyu-Kaku/.test(stop.name)) return "Reservation";
+        if (label === "Confirm" || label === "Confirmation") return "Confirmation";
+        return displayLabel(label);
       }
 
       function renderStop(stop, index) {
         const timeClass = stop.time === "Flexible" ? "when flex" : "when";
         const tag = stop.tag ? '<span class="' + tagClass(stop.tag) + '">' + esc(stop.tag) + "</span>" : "";
         const warn = stop.warn ? '<span class="warn">' + esc(stop.warn) + "</span>" : "";
-        const maps = stop.maps ? chip(stop.maps, "Maps") : "";
-        const drive = stop.drive ? chip(stop.drive.href, stop.drive.label) : "";
-        const note = stop.note ? '<p class="note">' + esc(stop.note) + "</p>" : "";
+        const drive = stop.drive ? chip(stop.drive.href, driveLabel(stop)) : "";
+        const noteText = stop.note ? displayLabel(stop.note) : "";
+        const note = noteText ? '<p class="note">' + esc(noteText) + "</p>" : "";
         const live = focus && focus.index === index - 1 ? '<span class="live" data-live="' + focus.kind + '">' + focus.kind + "</span>" : "";
-        const chips = tag || warn || live || maps || drive ? '<div class="chips">' + tag + warn + live + maps + drive + "</div>" : "";
+        const marks = tag || warn || live ? '<div class="chips">' + tag + warn + live + "</div>" : "";
+        const actions = drive ? '<div class="chips">' + drive + "</div>" : "";
         const transit = stop.transit ? transitBlock(stop.transit) : "";
-        const kind = (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") + (focus && focus.index === index - 1 ? " focus" : "");
-        return (
-          '<article class="stop' +
-          kind +
-          '" data-stop="' +
-          index +
-          '" data-name="' +
-          esc(stop.name) +
-          '" data-time="' +
-          esc(stop.time) +
-          '"><div class="stop-top"><div class="' +
+        const maps = safeHref(stop.maps);
+        const kind =
+          (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") +
+          (focus && focus.index === index - 1 ? " focus" : "") +
+          (maps ? " tappable" : "");
+        const body =
+          '<div class="stop-top"><div class="' +
           timeClass +
           '">' +
           esc(stop.time) +
@@ -518,8 +571,26 @@
           esc(stop.name) +
           "</h2>" +
           note +
-          chips +
-          "</div></div></article>" +
+          marks +
+          "</div></div>";
+        const linked = maps
+          ? '<a class="stop-link" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">' + body + "</a>"
+          : body;
+        const inner = linked + actions;
+        return (
+          '<article class="stop' +
+          kind +
+          '" data-stop="' +
+          index +
+          '" data-name="' +
+          esc(stop.name) +
+          '" data-time="' +
+          esc(stop.time) +
+          '"' +
+          (maps ? ' data-maps="' + esc(maps) + '"' : "") +
+          ">" +
+          inner +
+          "</article>" +
           transit
         );
       }
@@ -529,6 +600,10 @@
         const mbta = day.mbta ? '<div class="meta-row"><span class="mbta">' + esc(day.mbta) + "</span></div>" : "";
         const extra = day.alarmExtra ? '<span class="extra">' + esc(day.alarmExtra) + "</span>" : "";
         const lead = day.leadTransit ? transitBlock(day.leadTransit) : "";
+        const route = safeHref(day.route);
+        const routeLink = route
+          ? '<a class="route" href="' + esc(route) + '" target="_blank" rel="noopener noreferrer">Day Route</a>'
+          : "";
         mainEl.innerHTML =
           '<section class="dayhead"><p class="kicker">' +
           esc(day.kicker) +
@@ -540,9 +615,9 @@
           esc(day.alarm) +
           "</b>" +
           extra +
-          '</p><a class="route" href="' +
-          esc(day.route) +
-          '" target="_blank" rel="noopener noreferrer">Day Route</a></section>' +
+          "</p>" +
+          routeLink +
+          "</section>" +
           lead +
           day.stops.map((stop, index) => renderStop(stop, index + 1)).join("");
         renderDays();
@@ -570,9 +645,11 @@
       }
 
       function row(href, label, action) {
+        const safe = safeHref(href);
+        if (!safe) return "";
         return (
           '<a class="rowlink" href="' +
-          esc(href) +
+          esc(safe) +
           '" target="_blank" rel="noopener noreferrer"><span>' +
           esc(label) +
           "</span><span>" +
@@ -589,13 +666,13 @@
           "</p><p>" +
           esc(info.hotel.address) +
           '</p><div class="chips"><span class="soft">' +
-          esc(info.hotel.pill) +
+          esc(displayLabel(info.hotel.pill)) +
           "</span>" +
           chip(info.hotel.maps, "Maps") +
           "</div></section>" +
           '<section class="block"><h3>Flights</h3>' +
           info.flights
-            .map((flight) => row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirm"))
+            .map((flight) => row(flight.confirm, "JetBlue " + flight.code + " · " + flight.detail, "Confirmation"))
             .join("") +
           "</section>" +
           '<section class="block"><h3>MBTA</h3><p>' +
@@ -621,6 +698,19 @@
         document.body.style.overflow = "";
       }
 
+      mainEl.addEventListener("click", (event) => {
+        const chipEl = event.target.closest(".chip");
+        if (chipEl) {
+          event.stopPropagation();
+          return;
+        }
+        const link = event.target.closest(".stop-link");
+        if (!link) return;
+        if (swipeBlock) {
+          event.preventDefault();
+          swipeBlock = false;
+        }
+      });
       daysEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-day]");
         if (!btn) return;
@@ -633,6 +723,7 @@
       mainEl.addEventListener(
         "touchstart",
         (event) => {
+          swipeBlock = false;
           if (!sheetEl.hidden || event.touches.length !== 1) {
             swipe = null;
             return;
@@ -660,6 +751,7 @@
           const dy = touch.clientY - swipe.y;
           swipe = null;
           if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            swipeBlock = true;
             if (dx < 0) goDay(current + 1, 1);
             else goDay(current - 1, -1);
           }

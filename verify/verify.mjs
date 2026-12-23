@@ -85,6 +85,28 @@ const expectedNames = {
   ],
 };
 
+const expectedDrive = {
+  1: {
+    "Land BOS": "Confirmation",
+    "Boston Tea Party Museum Tours": "Ticket",
+    "DINNER: Black Ruby": "Reservation",
+  },
+  2: {
+    "The Art of Banksy": "Ticket",
+    "DINNER: Saltie Girl": "Reservation",
+  },
+  3: {
+    "LUNCH: Gordon Ramsay Burger": "Reservation",
+    "DINNER: Gyu-Kaku Dorchester": "Reservation",
+  },
+  4: {
+    "New England Aquarium": "Ticket",
+  },
+  5: {
+    "JetBlue B6 2387": "Confirmation",
+  },
+};
+
 const shotNames = {
   1: "day1_wed23_swipe_now.png",
   2: "day2_thu24_swipe_now.png",
@@ -142,10 +164,11 @@ async function audit(page) {
       if (style.display === "none" || style.visibility === "hidden") continue;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) continue;
-      if ((style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) {
+      const inDays = el.id === "days" || el.closest("#days");
+      if (!inDays && (style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) {
         overflowX = true;
       }
-      if (rect.right > vw + 1 || rect.left < -1) {
+      if (!inDays && (rect.right > vw + 1 || rect.left < -1)) {
         offscreen += 1;
         if (offscreenEls.length < 8) offscreenEls.push(`${el.tagName}.${el.className}`.slice(0, 80));
       }
@@ -288,8 +311,63 @@ async function main() {
       if (JSON.stringify(names) !== JSON.stringify(expectedNames[day])) {
         fail(`day ${day} names ${JSON.stringify(names)} != ${JSON.stringify(expectedNames[day])}`);
       }
+      const drives = await page.$$eval("[data-stop]", (els) =>
+        els.map((el) => ({
+          name: el.getAttribute("data-name"),
+          labels: [...el.querySelectorAll(".chip")].map((chip) => chip.textContent.trim()),
+        }))
+      );
+      for (const stop of drives) {
+        if (stop.labels.some((label) => label === "Confirm" || label === "Maps")) {
+          fail(`day ${day} ${stop.name} chip ${stop.labels.join(",")}`);
+        }
+        const want = expectedDrive[day][stop.name];
+        if (want) {
+          if (stop.labels.length !== 1 || stop.labels[0] !== want) {
+            fail(`day ${day} ${stop.name} chips ${JSON.stringify(stop.labels)} != ${want}`);
+          }
+        } else if (stop.labels.length) {
+          fail(`day ${day} ${stop.name} unexpected chips ${JSON.stringify(stop.labels)}`);
+        }
+      }
+      const pending = await page.locator("body").innerText();
+      if (day === 1 && !pending.includes("Confirmation pending")) fail("day 1 missing Confirmation pending");
       const alarm = await page.locator("[data-alarm]").innerText();
       if (!alarm.includes("Computed Alarm")) fail(`day ${day} missing Computed Alarm label`);
+      const dayBar = await page.evaluate(() => {
+        const days = document.getElementById("days");
+        const style = getComputedStyle(days);
+        const active = days.querySelector('.pill[aria-selected="true"]');
+        const header = document.querySelector("header").getBoundingClientRect();
+        return {
+          wrap: style.flexWrap,
+          overflowX: style.overflowX,
+          pageOverflow: document.documentElement.scrollWidth > window.innerWidth + 1 || document.body.scrollWidth > window.innerWidth + 1,
+          barScrolls: days.scrollWidth > days.clientWidth + 1,
+          activeVisible: active ? active.getBoundingClientRect().left >= -1 && active.getBoundingClientRect().right <= window.innerWidth + 1 : false,
+          headerHeight: Math.round(header.height),
+        };
+      });
+      if (dayBar.wrap !== "nowrap") fail(`day ${day} day bar wraps`);
+      if (dayBar.overflowX !== "auto" && dayBar.overflowX !== "scroll") fail(`day ${day} day bar overflow ${dayBar.overflowX}`);
+      if (dayBar.pageOverflow) fail(`day ${day} page overflowX`);
+      if (dayBar.barScrolls && dayBar.overflowX !== "auto" && dayBar.overflowX !== "scroll") {
+        fail(`day ${day} overflowing day bar is not scrollable`);
+      }
+      if (!dayBar.activeVisible) fail(`day ${day} active pill not in view`);
+      const fonts = await page.evaluate(() => {
+        const header = getComputedStyle(document.querySelector("h1")).fontFamily;
+        const picks = ["body", "h1", ".pill", ".when", ".name", ".note", ".chip", ".info-btn", ".route"];
+        return picks.map((sel) => {
+          const el = document.querySelector(sel);
+          return { sel, family: el ? getComputedStyle(el).fontFamily : "", header };
+        });
+      });
+      const headerFont = fonts[0].header;
+      if (!/Iowan Old Style|Palatino|Times New Roman|serif/i.test(headerFont)) fail(`day ${day} header font ${headerFont}`);
+      for (const item of fonts) {
+        if (item.family !== headerFont) fail(`day ${day} ${item.sel} font ${item.family} != ${headerFont}`);
+      }
       const metrics = await scrollAudit(page);
       await page.screenshot({ path: join(artifacts, shotNames[day]), fullPage: false });
       report.push({ day, stops: names.length, ...metrics });
@@ -303,6 +381,17 @@ async function main() {
     await page.getByRole("button", { name: "Info" }).click();
     await page.waitForSelector("[data-info]");
     const infoMetrics = await scrollAudit(page);
+    const infoFonts = await page.evaluate(() => {
+      const header = getComputedStyle(document.querySelector("h1")).fontFamily;
+      return ["#infoTitle", ".block p", ".rowlink", ".close-btn"].map((sel) => ({
+        sel,
+        family: getComputedStyle(document.querySelector(sel)).fontFamily,
+        header,
+      }));
+    });
+    for (const item of infoFonts) {
+      if (item.family !== item.header) fail(`info ${item.sel} font ${item.family} != ${item.header}`);
+    }
     await page.screenshot({ path: join(artifacts, "info_drawer_swipe_now.png"), fullPage: false });
     report.push({ day: "info", ...infoMetrics });
     if (infoMetrics.overflowX !== false) fail("info overflowX");
@@ -317,6 +406,18 @@ async function main() {
     await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
     await page.waitForSelector("[data-stop]");
     if ((await activeDay(page)) !== "1") fail("swipe setup day 1");
+    const dayBox = await page.locator("#days").boundingBox();
+    if (!dayBox) fail("day bar missing");
+    const dayClient = await page.context().newCDPSession(page);
+    const dayX = Math.round(dayBox.x + dayBox.width - 24);
+    const dayY = Math.round(dayBox.y + dayBox.height / 2);
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: dayX, y: dayY }] });
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dayX - 40, y: dayY }] });
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dayX - 90, y: dayY }] });
+    await dayClient.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await dayClient.detach();
+    await page.waitForTimeout(200);
+    if ((await activeDay(page)) !== "1") fail("day bar swipe changed days");
     await touchSwipe(page, -80, 4);
     await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2");
     if ((await activeDay(page)) !== "2") fail("swipe left did not switch Day 1 -> Day 2");
@@ -339,6 +440,58 @@ async function main() {
     if ((await activeDay(page)) !== "1") fail("vertical scroll switched days");
     const scrolled = await page.evaluate(() => window.scrollY);
     if (scrolled < 20) fail(`vertical swipe did not scroll, scrollY=${scrolled}`);
+    const mapsButtons = await page.locator("main .chip", { hasText: /^Maps$/ }).count();
+    if (mapsButtons !== 0) fail(`stop cards still show ${mapsButtons} Maps buttons`);
+    const confirmLabels = await page.locator("body").innerText();
+    if (/\bConfirm\b/.test(confirmLabels) || /Confirm pending/.test(confirmLabels)) fail("Confirm label still rendered");
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const coffee = page.locator('[data-name="Gracenote Coffee"]');
+    const coffeeMaps = await coffee.getAttribute("data-maps");
+    if (!coffeeMaps || /\/maps\/dir\/|travelmode=walking/i.test(coffeeMaps)) fail(`coffee maps ${coffeeMaps}`);
+    if (!/^https:\/\/(www\.google\.com\/maps\/search\/|maps\.google\.com\/|maps\.app\.goo\.gl\/)/i.test(coffeeMaps)) {
+      fail(`coffee maps not a place URL ${coffeeMaps}`);
+    }
+    const coffeePopup = page.waitForEvent("popup");
+    await coffee.locator(".stop-link").click();
+    const coffeePage = await coffeePopup;
+    await coffeePage.waitForLoadState("domcontentloaded");
+    const coffeeOpened = coffeePage.url();
+    if (/\/maps\/dir\/|travelmode=walking/i.test(coffeeOpened)) fail(`card opened directions ${coffeeOpened}`);
+    if (!/google\.com\/maps|maps\.app\.goo\.gl/i.test(coffeeOpened)) fail(`card opened ${coffeeOpened}`);
+    await coffeePage.close();
+
+    const dinner = page.locator('[data-name="DINNER: Black Ruby"]');
+    const confirmChip = dinner.locator(".chip", { hasText: /^Reservation$/ });
+    if ((await confirmChip.count()) !== 1) fail("Black Ruby missing Reservation chip");
+    const confirmBox = await confirmChip.boundingBox();
+    if (!confirmBox || confirmBox.width < 44 || confirmBox.height < 44) fail("Reservation tap target");
+    const confirmHref = await confirmChip.getAttribute("href");
+    if (!confirmHref || !/docs\.google\.com|drive\.google\.com/i.test(confirmHref)) fail(`Reservation href ${confirmHref}`);
+    const confirmPopup = page.waitForEvent("popup");
+    await confirmChip.click();
+    const confirmPage = await confirmPopup;
+    await confirmPage.waitForLoadState("domcontentloaded");
+    const confirmOpened = confirmPage.url();
+    if (/google\.com\/maps|maps\.app\.goo\.gl/i.test(confirmOpened)) fail(`Reservation opened Maps ${confirmOpened}`);
+    await confirmPage.close();
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    let swipePopup = false;
+    const onSwipePopup = () => {
+      swipePopup = true;
+    };
+    page.on("popup", onSwipePopup);
+    await touchSwipe(page, -80, 4);
+    await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2");
+    await page.waitForTimeout(250);
+    await touchSwipe(page, 80, -3);
+    await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "1");
+    await page.waitForTimeout(250);
+    page.off("popup", onSwipePopup);
+    if (swipePopup) fail("swipe opened a Maps popup");
+
     report.push({
       swipe: {
         leftToDay2: true,
@@ -347,6 +500,10 @@ async function main() {
         verticalScrollY: scrolled,
         afterLeft,
         afterRight,
+        mapsButtons: 0,
+        cardMaps: coffeeMaps,
+        confirmationIndependent: true,
+        swipeOpenedMaps: false,
       },
     });
 
@@ -394,6 +551,39 @@ async function main() {
     const rendered = await page.content();
     const renderedHits = scanPrivacy("rendered", rendered);
     if (renderedHits.length) fail(`PII: ${renderedHits.join("; ")}`);
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const hrefs = await page.$$eval("a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (!hrefs.length) fail("day 1 rendered no links");
+    if (hrefs.some((href) => !/^https?:\/\//i.test(href))) fail(`unsafe href ${hrefs.find((href) => !/^https?:\/\//i.test(href))}`);
+    await page.getByRole("button", { name: "Info" }).click();
+    await page.waitForSelector("[data-info]");
+    const infoHrefs = await page.$$eval("#sheet a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (!infoHrefs.length) fail("info rendered no links");
+    if (infoHrefs.some((href) => !/^https?:\/\//i.test(href))) fail(`unsafe info href ${infoHrefs.find((href) => !/^https?:\/\//i.test(href))}`);
+    await page.getByRole("button", { name: /close/i }).click();
+
+    await page.route("**/data.json", async (route) => {
+      const data = JSON.parse(readFileSync(join(root, "data.json"), "utf8"));
+      data.days[0].route = "javascript:alert(1)";
+      data.days[0].stops[1].maps = "javascript:alert(1)";
+      data.days[0].stops[3].drive = { href: "data:text/html,hi", label: "Ticket" };
+      data.info.hotel.maps = "javascript:alert(1)";
+      data.info.vaultFolder = "data:text/html,vault";
+      await route.fulfill({ contentType: "application/json; charset=utf-8", body: JSON.stringify(data) });
+    });
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const blocked = await page.$$eval("a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (blocked.some((href) => /^(javascript|data):/i.test(href))) fail("unsafe scheme rendered");
+    if (await page.locator("a.route").count()) fail("javascript route still linked");
+    await page.getByRole("button", { name: "Info" }).click();
+    await page.waitForSelector("[data-info]");
+    const blockedInfo = await page.$$eval("#sheet a[href]", (els) => els.map((el) => el.getAttribute("href")));
+    if (blockedInfo.some((href) => /^(javascript|data):/i.test(href))) fail("unsafe info scheme rendered");
+    await page.unroute("**/data.json");
+    report.push({ hrefs: hrefs.length, infoHrefs: infoHrefs.length, blockedUnsafe: true });
 
     console.log(JSON.stringify({ ok: true, consoleErrors, report }, null, 2));
   } finally {
