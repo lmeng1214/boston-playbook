@@ -12,12 +12,12 @@
       {
         "code": "B6 2388",
         "detail": "Tue 12/22 LAX 4:30p → Wed 12/23 BOS 12:55a",
-        "confirm": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+        "confirm": "https://drive.google.com/file/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/view"
       },
       {
         "code": "B6 2387",
         "detail": "Sun 12/27 BOS 10:25p → Mon 12/28 LAX 1:59a",
-        "confirm": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+        "confirm": "https://drive.google.com/file/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/view"
       }
     ],
     "mbta": "Tap contactless card / Apple Pay · Thu 12/24 Weekday · Fri 12/25 Sunday",
@@ -25,7 +25,7 @@
     "vault": [
       {
         "label": "JetBlue Flights",
-        "href": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/view"
       },
       {
         "label": "Boston Tea Party PDF",
@@ -33,31 +33,31 @@
       },
       {
         "label": "Boston Tea Party Summary",
-        "href": "https://docs.google.com/document/d/1_XcGpKjsUAaSQ-QjlS0PylC9-MUsUYgrOz4EpYmE3WM/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1_XcGpKjsUAaSQ-QjlS0PylC9-MUsUYgrOz4EpYmE3WM/view"
       },
       {
         "label": "Black Ruby Wed 4:45p",
-        "href": "https://docs.google.com/document/d/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k/view"
       },
       {
         "label": "Art of Banksy Thu 10a",
-        "href": "https://docs.google.com/document/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/view"
       },
       {
         "label": "Saltie Girl Thu 7:45p",
-        "href": "https://docs.google.com/document/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/view"
       },
       {
         "label": "Gordon Ramsay Burger Fri 12p",
-        "href": "https://docs.google.com/document/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/view"
       },
       {
         "label": "Gyu-Kaku Dorchester Fri 7p",
-        "href": "https://docs.google.com/document/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/view"
       },
       {
         "label": "New England Aquarium Sat 9a",
-        "href": "https://docs.google.com/document/d/1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk/edit?usp=drivesdk"
+        "href": "https://drive.google.com/file/d/1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk/view"
       }
     ],
     "mapsLists": [
@@ -91,7 +91,7 @@
       "kicker": "Wed 12/23",
       "area": "North End / Seaport",
       "mbta": null,
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Gracenote%20Coffee%2C%2072%20High%20St%2C%20Boston%2C%20MA%2002110/Boston%20Tea%20Party%20Ships%20%26%20Museum%2C%20306%20Congress%20St%2C%20Boston%2C%20MA%2002210/Harvard%20Yard%2C%20Cambridge%2C%20MA%2002138/Harvard%20Museum%20of%20Natural%20History%2C%2026%20Oxford%20St%2C%20Cambridge%2C%20MA%2002138/Black%20Ruby%3A%20Thai%20Craft%20Burger%20%26%20Dining%2C%201790%20Massachusetts%20Ave%2C%20Cambridge%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA/Parla%2C%20230%20Hanover%20St%2C%20Boston%2C%20MA%2002113/Bova%27s%20Bakery%2C%20134%20Salem%20St%2C%20Boston%2C%20MA%2002113/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Gracenote%20Coffee%2C%2072%20High%20St%2C%20Boston%2C%20MA%2002110/Boston%20Tea%20Party%20Ships%20%26%20Museum%2C%20306%20Congress%20St%2C%20Boston%2C%20MA%2002210/Harvard%20Yard%2C%20Cambridge%2C%20MA%2002138/Harvard%20Museum%20of%20Natural%20History%2C%2026%20Oxford%20St%2C%20Cambridge%2C%20MA%2002138/Black%20Ruby%3A%20Thai%20Craft%20Burger%20%26%20Dining%2C%201790%20Massachusetts%20Ave%2C%20Cambridge%2C%20MA/Parla%2C%20230%20Hanover%20St%2C%20Boston%2C%20MA%2002113/Bova%27s%20Bakery%2C%20134%20Salem%20St%2C%20Boston%2C%20MA%2002113/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/data=!4m2!4m1!3e2",
       "alarm": "9:00 AM",
       "alarmExtra": null,
       "leadTransit": null,
@@ -106,7 +106,7 @@
           "maps": null,
           "drive": {
             "label": "Confirm",
-            "href": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/view"
           },
           "transit": null
         },
@@ -178,20 +178,9 @@
           "maps": "https://www.google.com/maps/search/?api=1&query=Black+Ruby+1790+Massachusetts+Ave+Cambridge+MA",
           "drive": {
             "label": "Confirm",
-            "href": "https://docs.google.com/document/d/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k/view"
           },
-          "transit": "Red Line · 33m"
-        },
-        {
-          "icon": "🏃",
-          "name": "Faneuil Hall Tree & Lights",
-          "time": "Flexible",
-          "tag": null,
-          "note": "Open til 9p",
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=Faneuil+Hall+Marketplace+Boston+MA",
-          "drive": null,
-          "transit": "Walk · 7m"
+          "transit": "Red Line · UNVERIFIED"
         },
         {
           "icon": "🍸",
@@ -250,7 +239,7 @@
           "maps": "https://www.google.com/maps/search/?api=1&query=The+Art+of+Banksy%2C+130+Columbus+Ave%2C+Boston%2C+MA+02116",
           "drive": {
             "label": "Ticket",
-            "href": "https://docs.google.com/document/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/view"
           },
           "transit": "Walk · 16m"
         },
@@ -341,7 +330,7 @@
           "maps": "https://www.google.com/maps/search/?api=1&query=Saltie+Girl%2C+279+Dartmouth+Street%2C+Boston%2C+MA",
           "drive": {
             "label": "Confirm",
-            "href": "https://docs.google.com/document/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/view"
           },
           "transit": "Bus 9 · 27m"
         }
@@ -391,7 +380,7 @@
           "maps": "https://www.google.com/maps/search/?api=1&query=Gordon+Ramsay+Burger+Boston+99+Blackstone+St",
           "drive": {
             "label": "Confirm",
-            "href": "https://docs.google.com/document/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/view"
           },
           "transit": "Green D + Red · 18m"
         },
@@ -460,7 +449,7 @@
           "maps": "https://www.google.com/maps/search/?api=1&query=Gyu-Kaku+Japanese+BBQ%2C+23+District+Ave%2C+Dorchester%2C+MA",
           "drive": {
             "label": "Confirm",
-            "href": "https://docs.google.com/document/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/view"
           },
           "transit": "Bus 10 · 25m"
         }
@@ -499,7 +488,7 @@
           "maps": "https://www.google.com/maps/search/?api=1&query=New+England+Aquarium%2C+1+Central+Wharf%2C+Boston%2C+MA+02110",
           "drive": {
             "label": "Ticket",
-            "href": "https://docs.google.com/document/d/1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk/view"
           },
           "transit": "Walk · 13m"
         },
@@ -552,7 +541,7 @@
           "name": "Faneuil Hall Marketplace",
           "time": "Flexible",
           "tag": null,
-          "note": "Open til 9p",
+          "note": "Christmas Tree & Holiday Lights · Open til 9p",
           "warn": null,
           "maps": "https://www.google.com/maps/search/?api=1&query=Faneuil+Hall+Marketplace+Boston+MA",
           "drive": null,
@@ -692,7 +681,7 @@
           "maps": null,
           "drive": {
             "label": "Confirm",
-            "href": "https://docs.google.com/document/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/edit?usp=drivesdk"
+            "href": "https://drive.google.com/file/d/1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk/view"
           },
           "transit": null
         }

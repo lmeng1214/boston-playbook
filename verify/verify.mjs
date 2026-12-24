@@ -18,7 +18,7 @@ const mime = {
 };
 
 const expectedTimes = {
-  1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible", "Flexible"],
+  1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible"],
   2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
   3: ["Flexible", "Flexible", "12:00 PM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
   4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
@@ -34,7 +34,6 @@ const expectedNames = {
     "Harvard Yard",
     "Harvard Museum of Natural History",
     "DINNER: Black Ruby",
-    "Faneuil Hall Tree & Lights",
     "Drinks: Parla",
     "Dessert: Bova's Bakery",
   ],
@@ -114,8 +113,7 @@ const expectedLegs = {
     { label: "TRANSIT", detail: "Red Line · 24m" },
     { label: "WALK", detail: "6m" },
     { label: "WALK", detail: "16m" },
-    { label: "TRANSIT", detail: "Red Line · 33m" },
-    { label: "WALK", detail: "7m" },
+    { label: "TRANSIT", detail: "Red Line · UNVERIFIED" },
     { label: "WALK", detail: "4m" },
     { label: "TRANSIT", detail: "Orange + Bus 7 · 36m" },
   ],
@@ -332,14 +330,54 @@ async function main() {
   const html = existsSync(join(root, "index.html")) ? readFileSync(join(root, "index.html"), "utf8") : "";
   const json = existsSync(join(root, "data.json")) ? readFileSync(join(root, "data.json"), "utf8") : "";
   const tripData = json ? JSON.parse(json) : { days: [] };
+  const privacy = [...scanPrivacy("index.html", html), ...scanPrivacy("data.json", json)];
+  if (privacy.length) fail(`PII: ${privacy.join("; ")}`);
+  if (/docs\.google\.com/i.test(json)) fail("data.json still has docs.google.com URLs");
+  const driveFileIds = [
+    "1IMYbeuKcB84bMUgkSyUrrEB_slt9-b3e7Pnd3oBy0zk",
+    "1WAlIcX-rzx4NfJM9vGli8md6eD56sr4M",
+    "1_XcGpKjsUAaSQ-QjlS0PylC9-MUsUYgrOz4EpYmE3WM",
+    "1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k",
+    "1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo",
+    "1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac",
+    "1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs",
+    "1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs",
+    "1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk",
+  ];
+  for (const id of driveFileIds) {
+    if (!json.includes(id)) fail(`data.json missing Drive file ID ${id}`);
+  }
+  if (!json.includes("1LYavnRjh83iql9-E0pBlEnI8V0CEHEVb")) fail("data.json missing confirmations folder ID");
+  if (!json.includes("https://drive.google.com/file/d/1WAlIcX-rzx4NfJM9vGli8md6eD56sr4M/view")) {
+    fail("Boston Tea Party PDF Drive link missing");
+  }
+  if (!json.includes("https://drive.google.com/drive/folders/1LYavnRjh83iql9-E0pBlEnI8V0CEHEVb")) {
+    fail("confirmations folder link missing");
+  }
+  const day1 = (tripData.days || []).find((day) => day.n === 1);
+  if (!day1) fail("day 1 missing");
+  if ((day1.stops || []).some((stop) => stop.name === "Faneuil Hall Tree & Lights")) {
+    fail("day 1 still has Faneuil Hall Tree & Lights");
+  }
+  if (/Faneuil/i.test(day1.route || "")) fail("day 1 route still includes Faneuil Hall");
+  if (!/Black%20Ruby/.test(day1.route || "") || !/Parla/.test(day1.route || "")) {
+    fail("day 1 route missing Black Ruby or Parla");
+  }
+  const blackRuby = (day1.stops || []).find((stop) => stop.name === "DINNER: Black Ruby");
+  if (!blackRuby || blackRuby.transit !== "Red Line · UNVERIFIED") {
+    fail(`Black Ruby transit ${blackRuby && blackRuby.transit}`);
+  }
+  const day4 = (tripData.days || []).find((day) => day.n === 4);
+  const faneuil = day4 && (day4.stops || []).find((stop) => stop.name === "Faneuil Hall Marketplace");
+  if (!faneuil || faneuil.note !== "Christmas Tree & Holiday Lights · Open til 9p") {
+    fail(`day 4 Faneuil Hall Marketplace note ${faneuil && faneuil.note}`);
+  }
   for (const day of tripData.days || []) {
     const rawLegs = [day.leadTransit, ...(day.stops || []).map((stop) => stop.transit)].filter(Boolean);
     if (rawLegs.length !== expectedLegs[day.n].length) {
       fail(`day ${day.n} data legs ${rawLegs.length} != ${expectedLegs[day.n].length}`);
     }
   }
-  const privacy = [...scanPrivacy("index.html", html), ...scanPrivacy("data.json", json)];
-  if (privacy.length) fail(`PII: ${privacy.join("; ")}`);
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|data:| on[a-z]+=/i.test(html)) {
     fail("index.html still has an unsafe HTML sink or data URL");
   }
@@ -378,6 +416,12 @@ async function main() {
       }
       if (JSON.stringify(names) !== JSON.stringify(expectedNames[day])) {
         fail(`day ${day} names ${JSON.stringify(names)} != ${JSON.stringify(expectedNames[day])}`);
+      }
+      if (day === 4) {
+        const faneuilNote = await page.locator('[data-name="Faneuil Hall Marketplace"] .note').innerText();
+        if (faneuilNote !== "Christmas Tree & Holiday Lights · Open til 9p") {
+          fail(`day 4 Faneuil Hall Marketplace note ${faneuilNote}`);
+        }
       }
       const drives = await page.$$eval("[data-stop]", (els) =>
         els.map((el) => ({
@@ -584,7 +628,9 @@ async function main() {
     const confirmBox = await confirmChip.boundingBox();
     if (!confirmBox || confirmBox.width < 44 || confirmBox.height < 44) fail("Reservation tap target");
     const confirmHref = await confirmChip.getAttribute("href");
-    if (!confirmHref || !/docs\.google\.com|drive\.google\.com/i.test(confirmHref)) fail(`Reservation href ${confirmHref}`);
+    if (!confirmHref || !/^https:\/\/drive\.google\.com\/file\/d\/1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k\/view/i.test(confirmHref)) {
+      fail(`Reservation href ${confirmHref}`);
+    }
     const confirmPopup = page.waitForEvent("popup");
     await confirmChip.click();
     const confirmPage = await confirmPopup;
@@ -676,7 +722,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 47) fail(`expected 47 stops, got ${totalStops}`);
+    if (totalStops !== 46) fail(`expected 46 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();
