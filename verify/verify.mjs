@@ -581,7 +581,7 @@ async function main() {
     await touchSwipe(page, -80, 4);
     await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2");
     if ((await activeDay(page)) !== "2") fail("swipe left did not switch Day 1 -> Day 2");
-    if (!page.url().includes("#day2")) fail(`swipe left hash ${page.url()}`);
+    if (new URL(page.url()).hash) fail(`swipe left hash ${page.url()}`);
     const afterLeft = await audit(page);
     if (afterLeft.overflowX !== false) fail("swipe left overflowX");
     if (afterLeft.offscreen !== 0) fail(`swipe left offscreen ${afterLeft.offscreen}`);
@@ -589,7 +589,7 @@ async function main() {
     await touchSwipe(page, 80, -3);
     await page.waitForFunction(() => document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "1");
     if ((await activeDay(page)) !== "1") fail("swipe right did not switch Day 2 -> Day 1");
-    if (!page.url().includes("#day1")) fail(`swipe right hash ${page.url()}`);
+    if (new URL(page.url()).hash) fail(`swipe right hash ${page.url()}`);
     const afterRight = await audit(page);
     if (afterRight.overflowX !== false) fail("swipe right overflowX");
     if (afterRight.offscreen !== 0) fail(`swipe right offscreen ${afterRight.offscreen}`);
@@ -690,7 +690,9 @@ async function main() {
     const banksy = page.locator('[data-name="The Art of Banksy"]');
     await banksy.waitFor();
     const live = await banksy.locator("[data-live]").innerText();
-    if (live !== "NOW" && live !== "NEXT") fail(`Banksy live pill ${live}`);
+    const liveKind = await banksy.locator("[data-live]").getAttribute("data-live");
+    if (liveKind !== "NOW" && liveKind !== "NEXT") fail(`Banksy live kind ${liveKind}`);
+    if (live !== "NOW" && live !== "UP NEXT") fail(`Banksy live pill ${live}`);
     await page.waitForFunction(() => {
       const card = document.querySelector('[data-name="The Art of Banksy"]');
       if (!card) return false;
@@ -718,6 +720,153 @@ async function main() {
         preTripDay1: true,
         preTripScrollY: preScroll,
         preTripLive: liveCount,
+      },
+    });
+
+    async function liveFocusState() {
+      return page.evaluate(() => {
+        const liveEl = document.querySelector('[data-live="NEXT"]');
+        const card = document.querySelector('[data-name="Public Garden Footbridge Photo"]');
+        const header = document.querySelector("header").getBoundingClientRect();
+        const rect = card ? card.getBoundingClientRect() : null;
+        return {
+          day: document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") || "",
+          hash: location.hash,
+          search: location.search,
+          scrollY: window.scrollY,
+          liveKind: liveEl ? liveEl.getAttribute("data-live") : "",
+          liveText: liveEl ? liveEl.textContent.trim() : "",
+          cardName: card ? card.getAttribute("data-name") : "",
+          cardBelowHeader: Boolean(rect && rect.top >= header.bottom - 2 && rect.bottom > header.bottom && rect.top < window.innerHeight),
+        };
+      });
+    }
+
+    async function waitForLiveFocus(label) {
+      await page.waitForSelector("[data-stop]");
+      await page.waitForFunction(() => {
+        const card = document.querySelector('[data-name="Public Garden Footbridge Photo"]');
+        const liveEl = document.querySelector('[data-live="NEXT"]');
+        if (!card || !liveEl) return false;
+        const header = document.querySelector("header").getBoundingClientRect();
+        const rect = card.getBoundingClientRect();
+        return (
+          document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") === "2" &&
+          location.hash === "" &&
+          window.scrollY > 0 &&
+          rect.top >= header.bottom - 2 &&
+          rect.bottom > header.bottom &&
+          rect.top < window.innerHeight
+        );
+      }, null, { timeout: 5000 });
+      const state = await liveFocusState();
+      if (state.day !== "2") fail(`${label} day ${state.day}`);
+      if (state.hash !== "") fail(`${label} hash ${state.hash}`);
+      if (!(state.scrollY > 0)) fail(`${label} scrollY ${state.scrollY}`);
+      if (state.liveKind !== "NEXT") fail(`${label} live ${state.liveKind}`);
+      if (state.liveText !== "UP NEXT") fail(`${label} live text ${state.liveText}`);
+      if (state.cardName !== "Public Garden Footbridge Photo") fail(`${label} card ${state.cardName}`);
+      if (!state.cardBelowHeader) fail(`${label} focused card not below sticky header`);
+      return state;
+    }
+
+    await page.goto(`${base}/?now=2026-12-24T12:29`, { waitUntil: "networkidle" });
+    const firstLive = await waitForLiveFocus("first load 12:29");
+    await page.screenshot({ path: join(artifacts, "now_day2_1229_current.png"), fullPage: false });
+
+    const currentLook = await page.evaluate(() => {
+      const parseRgb = (value) => {
+        const match = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value);
+        return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+      };
+      const isDark = (value) => {
+        const rgb = parseRgb(value);
+        return Boolean(rgb && rgb[0] < 40 && rgb[1] < 40 && rgb[2] < 40);
+      };
+      const focus = document.querySelector(".stop.focus");
+      const reserved = [...document.querySelectorAll(".stop.reserved")].filter((el) => !el.classList.contains("focus"));
+      const flight = [...document.querySelectorAll(".stop.flight")].filter((el) => !el.classList.contains("focus"));
+      const stops = [...document.querySelectorAll(".stop")];
+      const focusIndex = stops.findIndex((el) => el.classList.contains("focus"));
+      const past = stops.slice(0, Math.max(0, focusIndex));
+      const upcoming = stops.slice(focusIndex + 1);
+      const focusStyle = focus ? getComputedStyle(focus) : null;
+      const plain = document.querySelector(".stop:not(.focus):not(.reserved):not(.flight)");
+      return {
+        reservedLeft: reserved.map((el) => getComputedStyle(el).borderLeftWidth),
+        flightLeft: flight.map((el) => getComputedStyle(el).borderLeftWidth),
+        focusLeftWidth: focusStyle ? focusStyle.borderLeftWidth : "",
+        focusLeftColor: focusStyle ? focusStyle.borderLeftColor : "",
+        focusDark: focusStyle ? isDark(focusStyle.borderLeftColor) : false,
+        focusBg: focusStyle ? focusStyle.backgroundColor : "",
+        plainBg: plain ? getComputedStyle(plain).backgroundColor : "",
+        pastCount: past.length,
+        pastClassed: past.every((el) => el.classList.contains("past")),
+        upcomingPast: upcoming.some((el) => el.classList.contains("past")),
+        liveBg: (() => {
+          const liveEl = document.querySelector(".live");
+          return liveEl ? getComputedStyle(liveEl).backgroundColor : "";
+        })(),
+        liveColor: (() => {
+          const liveEl = document.querySelector(".live");
+          return liveEl ? getComputedStyle(liveEl).color : "";
+        })(),
+      };
+    });
+    if (!currentLook.reservedLeft.length || currentLook.reservedLeft.some((width) => width !== "1px")) {
+      fail(`reserved left border ${JSON.stringify(currentLook.reservedLeft)}`);
+    }
+    if (parseFloat(currentLook.focusLeftWidth) < 4) fail(`focus left border ${currentLook.focusLeftWidth}`);
+    if (!currentLook.focusDark) fail(`focus left color ${currentLook.focusLeftColor}`);
+    if (!currentLook.focusBg || currentLook.focusBg === currentLook.plainBg) {
+      fail(`focus background ${currentLook.focusBg} vs ${currentLook.plainBg}`);
+    }
+    if (currentLook.pastCount < 1 || !currentLook.pastClassed) fail("past stops missing .past");
+    if (currentLook.upcomingPast) fail("upcoming stop marked .past");
+
+    await page.goto(`${base}/?day=1`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const flightLook = await page.evaluate(() => {
+      const flight = [...document.querySelectorAll(".stop.flight")].filter((el) => !el.classList.contains("focus"));
+      return flight.map((el) => getComputedStyle(el).borderLeftWidth);
+    });
+    if (!flightLook.length || flightLook.some((width) => width !== "1px")) {
+      fail(`flight left border ${JSON.stringify(flightLook)}`);
+    }
+
+    await page.goto(`${base}/?day=2`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-stop]");
+    const explicitDay = await page.evaluate(() => ({
+      day: document.querySelector('.pill[aria-selected="true"]')?.getAttribute("data-day") || "",
+      scrollY: window.scrollY,
+      live: document.querySelectorAll("[data-live]").length,
+    }));
+    if (explicitDay.day !== "2") fail(`explicit ?day=2 selected ${explicitDay.day}`);
+    if (explicitDay.scrollY > 2) fail(`explicit ?day=2 auto-scrolled to ${explicitDay.scrollY}`);
+    if (explicitDay.live !== 0) fail("explicit ?day=2 showed live pill");
+
+    await page.goto(`${base}/?now=2026-12-24T12:29`, { waitUntil: "networkidle" });
+    await waitForLiveFocus("reload setup 12:29");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.reload({ waitUntil: "networkidle" });
+    const afterReload = await waitForLiveFocus("reload 12:29");
+
+    await page.goto("about:blank");
+    await page.goto(`${base}/?now=2026-12-24T12:29#day2`, { waitUntil: "networkidle" });
+    const staleHash = await waitForLiveFocus("stale #day2 hash");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.reload({ waitUntil: "networkidle" });
+    const staleReload = await waitForLiveFocus("reload stale #day2 hash");
+
+    report.push({
+      reload: {
+        firstLive,
+        afterReload,
+        staleHash,
+        staleReload,
+        currentLook,
+        flightLook,
+        explicitDay,
       },
     });
 

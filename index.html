@@ -217,8 +217,8 @@
         line-height: 16px;
         font-weight: 700;
         letter-spacing: 0.04em;
-        background: var(--harbor);
-        color: var(--paper);
+        background: #111111;
+        color: #ffffff;
       }
       .stop {
         margin-top: 10px;
@@ -237,11 +237,12 @@
       }
       .stop.tappable .chip { position: relative; z-index: 2; }
       .stop.focus {
-        border-color: var(--harbor);
-        box-shadow: inset 0 0 0 1px var(--harbor);
+        border-color: #111111;
+        border-left: 5px solid #111111;
+        background: #f4f1ea;
+        box-shadow: 0 0 0 1px #111111;
       }
-      .stop.reserved { border-left: 4px solid var(--res); }
-      .stop.flight { border-left: 4px solid var(--flight); }
+      .stop.past { opacity: 0.62; }
       .stop-top {
         display: grid;
         grid-template-columns: var(--rail) minmax(0, 1fr);
@@ -377,6 +378,8 @@
       <div id="infoBody"></div>
     </div>
     <script>
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
       const daysEl = document.getElementById("days");
       const mainEl = document.getElementById("main");
       const sheetEl = document.getElementById("sheet");
@@ -387,15 +390,19 @@
       let swipe = null;
       let swipeBlock = false;
 
-      function hashDay() {
-        const match = /^#day([1-5])$/.exec(location.hash);
-        return match ? Number(match[1]) : 0;
+      function stripDayHash() {
+        if (!/^#day[1-5]$/.test(location.hash)) return;
+        const url = new URL(location.href);
+        url.hash = "";
+        history.replaceState(null, "", url);
       }
 
       function queryDay() {
         const q = Number(new URLSearchParams(location.search).get("day"));
         return q >= 1 && q <= 5 ? q : 0;
       }
+
+      stripDayHash();
 
       function etNow() {
         const override = new URLSearchParams(location.search).get("now");
@@ -465,7 +472,7 @@
       }
 
       function startState() {
-        const explicit = hashDay() || queryDay();
+        const explicit = queryDay();
         if (explicit) return { day: explicit, focus: null };
         const now = etNow();
         const match = trip.days.find((day) => day.date === now.date);
@@ -549,11 +556,8 @@
         daysEl.replaceChildren(...buttons);
         const active = daysEl.querySelector('.pill[aria-selected="true"]');
         if (active) {
-          active.scrollIntoView({
-            inline: "center",
-            block: "nearest",
-            behavior: reducedMotion() ? "auto" : "smooth",
-          });
+          const left = Math.max(0, active.offsetLeft - (daysEl.clientWidth - active.offsetWidth) / 2);
+          daysEl.scrollTo({ left, behavior: reducedMotion() ? "auto" : "smooth" });
         }
       }
 
@@ -578,6 +582,7 @@
           "stop" +
             (stop.tag === "RESERVED" ? " reserved" : stop.tag === "FLIGHT" ? " flight" : "") +
             (focus && focus.index === index - 1 ? " focus" : "") +
+            (focus && index - 1 < focus.index ? " past" : "") +
             (maps ? " tappable" : "")
         );
         article.setAttribute("data-stop", String(index));
@@ -596,7 +601,7 @@
           if (stop.tag) marks.append(make("span", tagClass(stop.tag), stop.tag));
           if (stop.warn) marks.append(make("span", "warn", stop.warn));
           if (focus && focus.index === index - 1) {
-            const live = make("span", "live", focus.kind);
+            const live = make("span", "live", focus.kind === "NEXT" ? "UP NEXT" : "NOW");
             live.setAttribute("data-live", focus.kind);
             marks.append(live);
           }
@@ -641,9 +646,6 @@
         });
         mainEl.replaceChildren(...nodes);
         renderDays();
-        const url = new URL(location.href);
-        url.hash = "day" + current;
-        history.replaceState(null, "", url);
         mainEl.classList.remove("enter-next", "enter-prev");
         if (dir && !reducedMotion()) {
           void mainEl.offsetWidth;
@@ -651,7 +653,15 @@
         }
         if (mode === "focus" && focus) {
           const card = mainEl.querySelector('[data-stop="' + (focus.index + 1) + '"]');
-          if (card) card.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+          if (card) {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                const topBarH = document.querySelector("header")?.getBoundingClientRect().height || 100;
+                const targetTop = Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY - topBarH - 12));
+                window.scrollTo({ top: targetTop, behavior: reducedMotion() ? "auto" : "smooth" });
+              });
+            });
+          }
         } else {
           window.scrollTo({ top: 0, behavior: dir && !reducedMotion() ? "smooth" : "auto" });
         }
@@ -792,6 +802,19 @@
         { passive: true }
       );
 
+      function bootLive() {
+        const start = startState();
+        current = start.day;
+        focus = start.focus;
+        renderDay(0, focus ? "focus" : "top");
+      }
+
+      window.addEventListener("pageshow", (event) => {
+        if (!event.persisted || !trip || queryDay()) return;
+        stripDayHash();
+        bootLive();
+      });
+
       fetch("./data.json", { cache: "no-store" })
         .then((res) => {
           if (!res.ok) throw new Error("data");
@@ -799,10 +822,7 @@
         })
         .then((data) => {
           trip = data;
-          const start = startState();
-          current = start.day;
-          focus = start.focus;
-          renderDay(0, focus ? "focus" : "top");
+          bootLive();
         })
         .catch(() => {
           mainEl.replaceChildren(make("p", "err", "Could not load data.json"));
