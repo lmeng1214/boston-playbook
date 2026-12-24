@@ -19,7 +19,7 @@ const mime = {
 
 const expectedTimes = {
   1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible"],
-  2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
+  2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
   3: ["Flexible", "Flexible", "12:00 PM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
   4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
   5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "10:25 PM"],
@@ -40,7 +40,6 @@ const expectedNames = {
   2: [
     "Blank Street Coffee",
     "The Art of Banksy",
-    "Public Garden Footbridge Photo",
     "BREAKFAST: byChae",
     "LUNCH: Futago Udon",
     "Newbury Street",
@@ -120,8 +119,7 @@ const expectedLegs = {
   2: [
     { label: "TRANSIT", detail: "Bus 9 · 15m" },
     { label: "TRANSIT", detail: "Bus 9 · 26m" },
-    { label: "WALK", detail: "16m" },
-    { label: "TRANSIT", detail: "Walk / Green C · 20m" },
+    { label: "WALK", detail: "UNVERIFIED" },
     { label: "TRANSIT", detail: "Green C · 17m" },
     { label: "WALK", detail: "6m" },
     { label: "WALK", detail: "5m" },
@@ -726,7 +724,7 @@ async function main() {
     async function liveFocusState() {
       return page.evaluate(() => {
         const liveEl = document.querySelector('[data-live="NEXT"]');
-        const card = document.querySelector('[data-name="Public Garden Footbridge Photo"]');
+        const card = document.querySelector('[data-name="BREAKFAST: byChae"]');
         const header = document.querySelector("header").getBoundingClientRect();
         const rect = card ? card.getBoundingClientRect() : null;
         return {
@@ -737,6 +735,7 @@ async function main() {
           liveKind: liveEl ? liveEl.getAttribute("data-live") : "",
           liveText: liveEl ? liveEl.textContent.trim() : "",
           cardName: card ? card.getAttribute("data-name") : "",
+          cardStop: card ? card.getAttribute("data-stop") : "",
           cardBelowHeader: Boolean(rect && rect.top >= header.bottom - 2 && rect.bottom > header.bottom && rect.top < window.innerHeight),
         };
       });
@@ -745,7 +744,7 @@ async function main() {
     async function waitForLiveFocus(label) {
       await page.waitForSelector("[data-stop]");
       await page.waitForFunction(() => {
-        const card = document.querySelector('[data-name="Public Garden Footbridge Photo"]');
+        const card = document.querySelector('[data-name="BREAKFAST: byChae"]');
         const liveEl = document.querySelector('[data-live="NEXT"]');
         if (!card || !liveEl) return false;
         const header = document.querySelector("header").getBoundingClientRect();
@@ -765,7 +764,8 @@ async function main() {
       if (!(state.scrollY > 0)) fail(`${label} scrollY ${state.scrollY}`);
       if (state.liveKind !== "NEXT") fail(`${label} live ${state.liveKind}`);
       if (state.liveText !== "UP NEXT") fail(`${label} live text ${state.liveText}`);
-      if (state.cardName !== "Public Garden Footbridge Photo") fail(`${label} card ${state.cardName}`);
+      if (state.cardName !== "BREAKFAST: byChae") fail(`${label} card ${state.cardName}`);
+      if (state.cardStop !== "3") fail(`${label} data-stop ${state.cardStop}`);
       if (!state.cardBelowHeader) fail(`${label} focused card not below sticky header`);
       return state;
     }
@@ -871,7 +871,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 46) fail(`expected 46 stops, got ${totalStops}`);
+    if (totalStops !== 45) fail(`expected 45 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();

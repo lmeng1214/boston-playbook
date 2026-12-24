@@ -213,7 +213,7 @@
       "kicker": "Thu 12/24",
       "area": "Back Bay (Christmas Eve)",
       "mbta": "MBTA: Regular Weekday",
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Blank%20Street%2C%20489%20East%20Broadway%2C%20Boston%2C%20MA%2002127/The%20Art%20of%20Banksy%2C%20130%20Columbus%20Ave%2C%20Boston%2C%20MA%2002116/Public%20Garden%20Footbridge%2C%20Boston%2C%20MA/byChae%2C%20222%20Newbury%20St%2C%20Boston%2C%20MA%2002116/Futago%20Udon%2C%20508%20Park%20Dr%2C%20Boston%2C%20MA%2002115/Boston%20Public%20Library%2C%20700%20Boylston%20St%2C%20Boston%2C%20MA%2002116/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Christian%20Science%20Plaza%2C%20Boston%2C%20MA/Saltie%20Girl%2C%20279%20Dartmouth%20St%2C%20Boston%2C%20MA%2002116/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Blank%20Street%2C%20489%20East%20Broadway%2C%20Boston%2C%20MA%2002127/The%20Art%20of%20Banksy%2C%20130%20Columbus%20Ave%2C%20Boston%2C%20MA%2002116/byChae%2C%20222%20Newbury%20St%2C%20Boston%2C%20MA%2002116/Futago%20Udon%2C%20508%20Park%20Dr%2C%20Boston%2C%20MA%2002115/Boston%20Public%20Library%2C%20700%20Boylston%20St%2C%20Boston%2C%20MA%2002116/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Christian%20Science%20Plaza%2C%20Boston%2C%20MA/Saltie%20Girl%2C%20279%20Dartmouth%20St%2C%20Boston%2C%20MA%2002116/data=!4m2!4m1!3e2",
       "alarm": "7:15 AM",
       "alarmExtra": "Computed leave: ~8:15 AM",
       "leadTransit": "Bus 9 · 15m",
@@ -241,18 +241,7 @@
             "label": "Ticket",
             "href": "https://drive.google.com/file/d/1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo/view"
           },
-          "transit": "Walk · 16m"
-        },
-        {
-          "icon": "📸",
-          "name": "Public Garden Footbridge Photo",
-          "time": "Flexible",
-          "tag": null,
-          "note": "Mock newspaper photo",
-          "warn": "Vendor UNVERIFIED",
-          "maps": "https://maps.app.goo.gl/SX8X2ArD4GvHuCvX9",
-          "drive": null,
-          "transit": "Walk / Green C · 20m"
+          "transit": "Walk · UNVERIFIED"
         },
         {
           "icon": "🍔",
