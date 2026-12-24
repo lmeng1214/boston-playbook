@@ -213,7 +213,7 @@
       "kicker": "Thu 12/24",
       "area": "Back Bay (Christmas Eve)",
       "mbta": "MBTA: Regular Weekday",
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Blank%20Street%2C%20489%20East%20Broadway%2C%20Boston%2C%20MA%2002127/The%20Art%20of%20Banksy%2C%20130%20Columbus%20Ave%2C%20Boston%2C%20MA%2002116/byChae%2C%20222%20Newbury%20St%2C%20Boston%2C%20MA%2002116/Futago%20Udon%2C%20508%20Park%20Dr%2C%20Boston%2C%20MA%2002115/Boston%20Public%20Library%2C%20700%20Boylston%20St%2C%20Boston%2C%20MA%2002116/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Christian%20Science%20Plaza%2C%20Boston%2C%20MA/Saltie%20Girl%2C%20279%20Dartmouth%20St%2C%20Boston%2C%20MA%2002116/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Blank%20Street%2C%20489%20East%20Broadway%2C%20Boston%2C%20MA%2002127/The%20Art%20of%20Banksy%2C%20130%20Columbus%20Ave%2C%20Boston%2C%20MA%2002116/byChae%2C%20222%20Newbury%20St%2C%20Boston%2C%20MA%2002116/Futago%20Udon%2C%20508%20Park%20Dr%2C%20Boston%2C%20MA%2002115/Boston%20Public%20Library%2C%20700%20Boylston%20St%2C%20Boston%2C%20MA%2002116/The%20Liberty%20Hotel%2C%20215%20Charles%20St%2C%20Boston%2C%20MA%2002114/Christian%20Science%20Plaza%2C%20Boston%2C%20MA/Saltie%20Girl%2C%20279%20Dartmouth%20St%2C%20Boston%2C%20MA%2002116/data=!4m2!4m1!3e2",
       "alarm": "7:15 AM",
       "alarmExtra": "Computed leave: ~8:15 AM",
       "leadTransit": "Bus 9 · 15m",
@@ -263,18 +263,7 @@
           "warn": "Xmas Eve hrs UNVERIFIED",
           "maps": "https://maps.app.goo.gl/RDBYayUGqDYq2cgb8",
           "drive": null,
-          "transit": "Green C · 17m"
-        },
-        {
-          "icon": "🛍️",
-          "name": "Newbury Street",
-          "time": "Flexible",
-          "tag": null,
-          "note": "Stroll",
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=Newbury+Street%2C+Boston%2C+MA",
-          "drive": null,
-          "transit": "Walk · 6m"
+          "transit": "Green Line · UNVERIFIED"
         },
         {
           "icon": "🏃",
@@ -285,18 +274,18 @@
           "warn": null,
           "maps": "https://maps.google.com/?cid=13390430939121822835",
           "drive": null,
-          "transit": "Walk · 5m"
+          "transit": "Green D + Red · 19m (or Uber 8m)"
         },
         {
           "icon": "🏃",
-          "name": "View Boston (Prudential)",
+          "name": "The Liberty Hotel Lobby",
           "time": "Flexible",
           "tag": null,
-          "note": "360° indoor deck · Open til 10p",
+          "note": "215 Charles St · Upside-down Xmas trees · Free · 24h",
           "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=View+Boston%2C+800+Boylston+St%2C+Boston%2C+MA",
+          "maps": "https://www.google.com/maps/search/?api=1&query=The+Liberty+Hotel+215+Charles+St+Boston+MA+02114",
           "drive": null,
-          "transit": "Walk · 11m"
+          "transit": "Transit · 22m (or Uber 14m · Direct to Saltie Girl 19m)"
         },
         {
           "icon": "📸",
@@ -307,7 +296,7 @@
           "warn": null,
           "maps": "https://maps.google.com/?cid=10718787274391853337",
           "drive": null,
-          "transit": "Walk · 17m"
+          "transit": "Bus 39 · 12m (or Walk 17m)"
         },
         {
           "icon": "🍔",
@@ -332,7 +321,7 @@
       "kicker": "Fri 12/25",
       "area": "Beacon Hill / South Bay (Christmas Day)",
       "mbta": "MBTA: Sunday Schedule",
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/Gordon%20Ramsay%20Burger%2C%2099%20Blackstone%20St%2C%20Boston%2C%20MA%2002109/The%20Liberty%20Hotel%2C%20215%20Charles%20St%2C%20Boston%2C%20MA%2002114/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/Gordon%20Ramsay%20Burger%2C%2099%20Blackstone%20St%2C%20Boston%2C%20MA%2002109/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Newbury%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
       "alarm": "9:00 AM",
       "alarmExtra": null,
       "leadTransit": "Red Line · 27m",
@@ -371,18 +360,7 @@
             "label": "Confirm",
             "href": "https://drive.google.com/file/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/view"
           },
-          "transit": "Green D + Red · 18m"
-        },
-        {
-          "icon": "🏃",
-          "name": "The Liberty Hotel Lobby",
-          "time": "Flexible",
-          "tag": null,
-          "note": "Upside-down Xmas trees · Free · 24h",
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=The+Liberty+Hotel%2C+215+Charles+St%2C+Boston%2C+MA",
-          "drive": null,
-          "transit": "Walk · 7m"
+          "transit": "Green E + Red · 20m (or Walk 24m)"
         },
         {
           "icon": "🏃",
@@ -404,7 +382,18 @@
           "warn": null,
           "maps": "https://www.google.com/maps/search/?api=1&query=Acorn+Street%2C+Boston%2C+MA",
           "drive": null,
-          "transit": "Walk · 3m"
+          "transit": "Green B · 24m (or Walk 26m)"
+        },
+        {
+          "icon": "🛍️",
+          "name": "Newbury Street",
+          "time": "Flexible",
+          "tag": null,
+          "note": "Stroll · Most retail closed Christmas Day",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Newbury+Street+Boston+MA",
+          "drive": null,
+          "transit": "Green B · 14m (or Walk 21m)"
         },
         {
           "icon": "🏃",
@@ -567,7 +556,7 @@
       "kicker": "Sun 12/27",
       "area": "BOS → LAX",
       "mbta": null,
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Thinking%20Cup%2C%20165%20Tremont%20St%2C%20Boston%2C%20MA/Boston%20Common%20Frog%20Pond%2C%20Boston%2C%20MA/Yume%20Ga%20Arukara%2C%2070%20Pier%204%20Blvd%2C%20Boston%2C%20MA/Dorchester%20Brewing%20Company%2C%201250%20Massachusetts%20Ave%2C%20Boston%2C%20MA%2002125/SoWa%20Power%20Station%2C%20550%20Harrison%20Ave%2C%20Boston%2C%20MA%2002118/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Boston%20Logan%20International%20Airport/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Thinking%20Cup%2C%20165%20Tremont%20St%2C%20Boston%2C%20MA/Boston%20Common%20Frog%20Pond%2C%20Boston%2C%20MA/Yume%20Ga%20Arukara%2C%2070%20Pier%204%20Blvd%2C%20Boston%2C%20MA/Dorchester%20Brewing%20Company%2C%201250%20Massachusetts%20Ave%2C%20Boston%2C%20MA%2002125/SoWa%20Power%20Station%2C%20550%20Harrison%20Ave%2C%20Boston%2C%20MA%2002118/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Boston%20Logan%20International%20Airport/data=!4m2!4m1!3e2",
       "alarm": "9:00 AM",
       "alarmExtra": "12:00 PM checkout · 10:25 PM flight",
       "leadTransit": null,
@@ -647,7 +636,18 @@
           "warn": null,
           "maps": "https://maps.google.com/?cid=7999833150512300792",
           "drive": null,
-          "transit": "Bus 9 · 29m to Aloft (grab bags) → SL1 · 25m to Logan"
+          "transit": "Bus 9 · 24m (or Uber 12m)"
+        },
+        {
+          "icon": "🏃",
+          "name": "View Boston (Prudential)",
+          "time": "Flexible",
+          "tag": null,
+          "note": "800 Boylston St · 360° indoor deck · Sun 10a–10p (last entry 9p)",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=View+Boston+800+Boylston+St+Boston+MA",
+          "drive": null,
+          "transit": "Bus 9 · 31m to Aloft (grab bags) → SL1 · 25m to Logan"
         },
         {
           "icon": "🍔",
