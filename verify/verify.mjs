@@ -21,7 +21,7 @@ const expectedTimes = {
   1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible"],
   2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
   3: ["Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
-  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
+  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
   5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "10:25 PM"],
 };
 
@@ -61,6 +61,7 @@ const expectedNames = {
     "COFFEE: Little Wolf Coffee",
     "New England Aquarium",
     "BRUNCH: Boston Public Market",
+    "LUNCH: The Barking Crab",
     "USS Constitution Museum",
     "The Wild Table of Love",
     "Forty Flights",
@@ -139,7 +140,8 @@ const expectedLegs = {
     { label: "TRANSIT", detail: "SL2 · 17m" },
     { label: "WALK", detail: "13m" },
     { label: "WALK", detail: "13m" },
-    { label: "TRANSIT", detail: "Bus 93 · 12m" },
+    { label: "WALK", detail: "UNVERIFIED" },
+    { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
     { label: "WALK", detail: "3m" },
     { label: "WALK", detail: "18m" },
     { label: "TRANSIT", detail: "Bus 93 · 22m" },
@@ -371,7 +373,7 @@ async function main() {
     "Optional add-ins if time & weather allow: The Wild Table of Love / Forty Flights (Charlestown — also kept on Sat 12/26)";
   if (!day3 || day3.note !== wantDay3Note) fail(`day 3 note ${day3 && day3.note}`);
   if ((day3.stops || []).length !== 8) fail(`day 3 stop count ${(day3.stops || []).length}`);
-  if ((day4.stops || []).length !== 9) fail(`day 4 stop count ${(day4.stops || []).length}`);
+  if ((day4.stops || []).length !== 10) fail(`day 4 stop count ${(day4.stops || []).length}`);
   if (day4.note) fail(`day 4 unexpected note ${day4.note}`);
   if (!(day4.stops || []).some((stop) => stop.name === "The Wild Table of Love")) {
     fail("day 4 missing The Wild Table of Love");
@@ -907,7 +909,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 44) fail(`expected 44 stops, got ${totalStops}`);
+    if (totalStops !== 45) fail(`expected 45 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();
