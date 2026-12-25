@@ -21,7 +21,7 @@ const expectedTimes = {
   1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible"],
   2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
   3: ["Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
-  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
+  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
   5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM", "~7:30 PM", "10:25 PM"],
 };
 
@@ -63,6 +63,7 @@ const expectedNames = {
     "New England Aquarium",
     "BRUNCH: Boston Public Market",
     "LUNCH: The Barking Crab",
+    "Snowport Holiday Market",
     "Newbury Street",
     "Faneuil Hall Marketplace",
     "DINNER: Boston Sail Loft",
@@ -142,6 +143,7 @@ const expectedLegs = {
     { label: "TRANSIT", detail: "SL2 · 17m" },
     { label: "WALK", detail: "13m" },
     { label: "WALK", detail: "13m" },
+    { label: "WALK", detail: "UNVERIFIED" },
     { label: "WALK", detail: "UNVERIFIED" },
     { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
     { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
@@ -374,7 +376,7 @@ async function main() {
   const wantDay4Note = "Optional if time allows: USS Constitution Museum (Sat 10 AM–5 PM)";
   if (!day3 || day3.note) fail(`day 3 unexpected note ${day3 && day3.note}`);
   if ((day3.stops || []).length !== 9) fail(`day 3 stop count ${(day3.stops || []).length}`);
-  if ((day4.stops || []).length !== 8) fail(`day 4 stop count ${(day4.stops || []).length}`);
+  if ((day4.stops || []).length !== 9) fail(`day 4 stop count ${(day4.stops || []).length}`);
   const day5 = (tripData.days || []).find((day) => day.n === 5);
   if ((day5.stops || []).length !== 12) fail(`day 5 stop count ${(day5.stops || []).length}`);
   if (!day4 || day4.note !== wantDay4Note) fail(`day 4 note ${day4 && day4.note}`);
@@ -395,8 +397,17 @@ async function main() {
     fail(`day 4 Newbury Street ${newbury && newbury.note} ${newbury && newbury.transit}`);
   }
   const barking = (day4.stops || []).find((stop) => stop.name === "LUNCH: The Barking Crab");
-  if (!barking || barking.transit !== "Transit · UNVERIFIED") {
+  if (!barking || barking.transit !== "Walk · UNVERIFIED") {
     fail(`Barking Crab transit ${barking && barking.transit}`);
+  }
+  const snowport = (day4.stops || []).find((stop) => stop.name === "Snowport Holiday Market");
+  if (
+    !snowport ||
+    snowport.time !== "Flexible" ||
+    snowport.note !== "100 Seaport Blvd · Sat 10a–9p · Free admission" ||
+    snowport.transit !== "Transit · UNVERIFIED"
+  ) {
+    fail(`Snowport ${snowport && snowport.time} ${snowport && snowport.note} ${snowport && snowport.transit}`);
   }
   const beacon = (day3.stops || []).find((stop) => stop.name === "Beacon Hill & Acorn Street");
   if (!beacon || beacon.transit !== "Walk · 3m") fail(`Beacon Hill transit ${beacon && beacon.transit}`);
@@ -938,7 +949,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 46) fail(`expected 46 stops, got ${totalStops}`);
+    if (totalStops !== 47) fail(`expected 47 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();
