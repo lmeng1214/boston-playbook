@@ -550,7 +550,7 @@
       "kicker": "Sun 12/27",
       "area": "BOS → LAX",
       "mbta": null,
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Thinking%20Cup%2C%20165%20Tremont%20St%2C%20Boston%2C%20MA/Boston%20Common%20Frog%20Pond%2C%20Boston%2C%20MA/Yume%20Ga%20Arukara%2C%2070%20Pier%204%20Blvd%2C%20Boston%2C%20MA/Dorchester%20Brewing%20Company%2C%201250%20Massachusetts%20Ave%2C%20Boston%2C%20MA%2002125/SoWa%20Power%20Station%2C%20550%20Harrison%20Ave%2C%20Boston%2C%20MA%2002118/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Boston%20Logan%20International%20Airport/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Thinking%20Cup%2C%20165%20Tremont%20St%2C%20Boston%2C%20MA/Boston%20Common%20Frog%20Pond%2C%20Boston%2C%20MA/View%20Boston%2C%20800%20Boylston%20St%2C%20Boston%2C%20MA/Yume%20Ga%20Arukara%2C%2070%20Pier%204%20Blvd%2C%20Boston%2C%20MA/Dorchester%20Brewing%20Company%2C%201250%20Massachusetts%20Ave%2C%20Boston%2C%20MA%2002125/SoWa%20Power%20Station%2C%20550%20Harrison%20Ave%2C%20Boston%2C%20MA%2002118/Yankee%20Lobster%2C%20300%20Northern%20Ave%2C%20Boston%2C%20MA%2002210/South%20Station%2C%20Boston%2C%20MA/Boston%20Logan%20International%20Airport/data=!4m2!4m1!3e2",
       "alarm": "9:00 AM",
       "alarmExtra": "12:00 PM checkout · 10:25 PM flight",
       "leadTransit": null,
@@ -586,7 +586,18 @@
           "warn": null,
           "maps": "https://www.google.com/maps/search/?api=1&query=Frog+Pond+Boston+Common",
           "drive": null,
-          "transit": "SL3 · 23m"
+          "transit": "Green Line · UNVERIFIED"
+        },
+        {
+          "icon": "🏃",
+          "name": "View Boston (Prudential)",
+          "time": "Flexible",
+          "tag": null,
+          "note": "800 Boylston St · 360° indoor deck · Sun 10a–10p (last entry 9p)",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=View+Boston+800+Boylston+St+Boston+MA",
+          "drive": null,
+          "transit": "Transit · UNVERIFIED"
         },
         {
           "icon": "🍔",
@@ -630,27 +641,38 @@
           "warn": null,
           "maps": "https://maps.google.com/?cid=7999833150512300792",
           "drive": null,
-          "transit": "Bus 9 · 24m (or Uber 12m)"
+          "transit": "Transit · UNVERIFIED"
         },
         {
-          "icon": "🏃",
-          "name": "View Boston (Prudential)",
+          "icon": "🦞",
+          "name": "DINNER: Yankee Lobster",
           "time": "Flexible",
           "tag": null,
-          "note": "800 Boylston St · 360° indoor deck · Sun 10a–10p (last entry 9p)",
+          "note": "300 Northern Ave, Seaport · Sun 11a–7p · Counter order · 1.25/2/3 lb whole lobsters",
           "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=View+Boston+800+Boylston+St+Boston+MA",
+          "maps": "https://www.google.com/maps/search/?api=1&query=Yankee+Lobster+300+Northern+Ave+Boston+MA+02210",
           "drive": null,
-          "transit": "Bus 9 · 31m to Aloft (grab bags) → SL1 · 25m to Logan"
+          "transit": "Walk · 5m to Aloft (grab bags) → South Station"
         },
         {
-          "icon": "🍔",
-          "name": "DINNER: Light dinner / head to airport",
-          "time": "Flexible",
+          "icon": "🚆",
+          "name": "Amtrak — South Station",
+          "time": "7:00 PM",
           "tag": null,
-          "note": null,
+          "note": "Grab bags at Aloft Seaport (~6:20p) → South Station (arrive ~6:35–6:45p)",
           "warn": null,
-          "maps": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=South+Station+Boston+MA",
+          "drive": null,
+          "transit": "SL1 · 25m from South Station (or Uber 10m)"
+        },
+        {
+          "icon": "🛋️",
+          "name": "The Lounge — Logan Terminal C",
+          "time": "~7:30 PM",
+          "tag": null,
+          "note": "Across from Gate C19 · Venture X Priority Pass · Open Sun til 10p",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Boston+Logan+International+Airport+Terminal+C",
           "drive": null,
           "transit": null
         },

@@ -22,7 +22,7 @@ const expectedTimes = {
   2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
   3: ["Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
   4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
-  5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "10:25 PM"],
+  5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM", "~7:30 PM", "10:25 PM"],
 };
 
 const expectedNames = {
@@ -73,12 +73,14 @@ const expectedNames = {
     "Check out & drop bags at Aloft",
     "COFFEE: Thinking Cup",
     "Frog Pond Ice Skating",
+    "View Boston (Prudential)",
     "LUNCH: Yume Ga Arukara",
     "Museum of Bad Art (MOBA)",
     "SoWa Christmas Market",
     "Dessert: Snacks Box Boston",
-    "View Boston (Prudential)",
-    "DINNER: Light dinner / head to airport",
+    "DINNER: Yankee Lobster",
+    "Amtrak — South Station",
+    "The Lounge — Logan Terminal C",
     "JetBlue B6 2387",
   ],
 };
@@ -152,11 +154,13 @@ const expectedLegs = {
   5: [
     { label: "TRANSIT", detail: "Red Line · 29m" },
     { label: "WALK", detail: "6m" },
-    { label: "TRANSIT", detail: "SL3 · 23m" },
+    { label: "TRANSIT", detail: "Green Line · UNVERIFIED" },
+    { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
     { label: "TRANSIT", detail: "SL3 + Fairmount · 31m" },
     { label: "TRANSIT", detail: "Transit · 38m" },
-    { label: "TRANSIT", detail: "Bus 9 · 24m (or Uber 12m)" },
-    { label: "TRANSIT", detail: "Bus 9 · 31m to Aloft (grab bags) → SL1 · 25m to Logan" },
+    { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
+    { label: "WALK", detail: "5m to Aloft (grab bags) → South Station" },
+    { label: "TRANSIT", detail: "SL1 · 25m from South Station (or Uber 10m)" },
   ],
 };
 
@@ -192,7 +196,7 @@ function serve() {
 
 function scanPrivacy(label, text) {
   const hits = [];
-  if (/macy\s*meng/i.test(text)) hits.push("traveler name");
+  if (/\b(?:macy|lenny)\b/i.test(text)) hits.push("traveler name");
   if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) hits.push("email");
   if (/\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b/.test(text)) hits.push("phone");
   if (/\b(?:confirmation|confirm)\s*(?:#|no\.?|number|code|id)\b/i.test(text)) hits.push("confirmation label");
@@ -374,6 +378,8 @@ async function main() {
   if (!day3 || day3.note !== wantDay3Note) fail(`day 3 note ${day3 && day3.note}`);
   if ((day3.stops || []).length !== 8) fail(`day 3 stop count ${(day3.stops || []).length}`);
   if ((day4.stops || []).length !== 10) fail(`day 4 stop count ${(day4.stops || []).length}`);
+  const day5 = (tripData.days || []).find((day) => day.n === 5);
+  if ((day5.stops || []).length !== 12) fail(`day 5 stop count ${(day5.stops || []).length}`);
   if (day4.note) fail(`day 4 unexpected note ${day4.note}`);
   if (!(day4.stops || []).some((stop) => stop.name === "The Wild Table of Love")) {
     fail("day 4 missing The Wild Table of Love");
@@ -909,7 +915,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 45) fail(`expected 45 stops, got ${totalStops}`);
+    if (totalStops !== 47) fail(`expected 47 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();
