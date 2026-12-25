@@ -20,8 +20,8 @@ const mime = {
 const expectedTimes = {
   1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible"],
   2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
-  3: ["Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
-  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
+  3: ["Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
+  4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
   5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM", "~7:30 PM", "10:25 PM"],
 };
 
@@ -50,9 +50,10 @@ const expectedNames = {
   3: [
     "COFFEE: George Howell Coffee",
     "Boston City Hall",
+    "The Wild Table of Love",
+    "Forty Flights",
     "Charles River Esplanade",
     "Beacon Hill & Acorn Street",
-    "Newbury Street",
     "Boston Common / Freedom Trail",
     "Chinatown",
     "DINNER: Gyu-Kaku Dorchester",
@@ -62,9 +63,7 @@ const expectedNames = {
     "New England Aquarium",
     "BRUNCH: Boston Public Market",
     "LUNCH: The Barking Crab",
-    "USS Constitution Museum",
-    "The Wild Table of Love",
-    "Forty Flights",
+    "Newbury Street",
     "Faneuil Hall Marketplace",
     "DINNER: Boston Sail Loft",
     "OFFSUIT",
@@ -130,10 +129,11 @@ const expectedLegs = {
   3: [
     { label: "TRANSIT", detail: "Red Line · 27m" },
     { label: "TRANSIT", detail: "Orange 5m · or Walk 9m" },
-    { label: "WALK", detail: "UNVERIFIED" },
+    { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
+    { label: "WALK", detail: "18m" },
+    { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
     { label: "WALK", detail: "11m" },
-    { label: "TRANSIT", detail: "Green B · 24m (or Walk 26m)" },
-    { label: "TRANSIT", detail: "Green B · 14m (or Walk 21m)" },
+    { label: "WALK", detail: "3m" },
     { label: "WALK", detail: "8m" },
     { label: "TRANSIT", detail: "Red Line · 24m (Computed leave ~6:30 PM)" },
     { label: "TRANSIT", detail: "Bus 10 · 25m" },
@@ -144,9 +144,7 @@ const expectedLegs = {
     { label: "WALK", detail: "13m" },
     { label: "WALK", detail: "UNVERIFIED" },
     { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
-    { label: "WALK", detail: "3m" },
-    { label: "WALK", detail: "18m" },
-    { label: "TRANSIT", detail: "Bus 93 · 22m" },
+    { label: "TRANSIT", detail: "Transit · UNVERIFIED" },
     { label: "WALK", detail: "6m" },
     { label: "TRANSIT", detail: "Walk 24m · or Transit 22m" },
     { label: "TRANSIT", detail: "SL3 · 19m (or 8m Uber)" },
@@ -373,19 +371,44 @@ async function main() {
     fail(`day 4 Faneuil Hall Marketplace note ${faneuil && faneuil.note}`);
   }
   const day3 = (tripData.days || []).find((day) => day.n === 3);
-  const wantDay3Note =
-    "Optional add-ins if time & weather allow: The Wild Table of Love / Forty Flights (Charlestown — also kept on Sat 12/26)";
-  if (!day3 || day3.note !== wantDay3Note) fail(`day 3 note ${day3 && day3.note}`);
-  if ((day3.stops || []).length !== 8) fail(`day 3 stop count ${(day3.stops || []).length}`);
-  if ((day4.stops || []).length !== 10) fail(`day 4 stop count ${(day4.stops || []).length}`);
+  const wantDay4Note = "Optional if time allows: USS Constitution Museum (Sat 10 AM–5 PM)";
+  if (!day3 || day3.note) fail(`day 3 unexpected note ${day3 && day3.note}`);
+  if ((day3.stops || []).length !== 9) fail(`day 3 stop count ${(day3.stops || []).length}`);
+  if ((day4.stops || []).length !== 8) fail(`day 4 stop count ${(day4.stops || []).length}`);
   const day5 = (tripData.days || []).find((day) => day.n === 5);
   if ((day5.stops || []).length !== 12) fail(`day 5 stop count ${(day5.stops || []).length}`);
-  if (day4.note) fail(`day 4 unexpected note ${day4.note}`);
-  if (!(day4.stops || []).some((stop) => stop.name === "The Wild Table of Love")) {
-    fail("day 4 missing The Wild Table of Love");
+  if (!day4 || day4.note !== wantDay4Note) fail(`day 4 note ${day4 && day4.note}`);
+  if (!(day3.stops || []).some((stop) => stop.name === "The Wild Table of Love")) {
+    fail("day 3 missing The Wild Table of Love");
   }
-  if (!(day4.stops || []).some((stop) => stop.name === "Forty Flights")) {
-    fail("day 4 missing Forty Flights");
+  if (!(day3.stops || []).some((stop) => stop.name === "Forty Flights")) {
+    fail("day 3 missing Forty Flights");
+  }
+  if ((day4.stops || []).some((stop) => stop.name === "The Wild Table of Love" || stop.name === "Forty Flights" || stop.name === "USS Constitution Museum")) {
+    fail("day 4 still has a Charlestown stop");
+  }
+  if ((day3.stops || []).some((stop) => stop.name === "Newbury Street")) {
+    fail("day 3 still has Newbury Street");
+  }
+  const newbury = (day4.stops || []).find((stop) => stop.name === "Newbury Street");
+  if (!newbury || newbury.note !== "Stroll & shops OPEN" || newbury.transit !== "Transit · UNVERIFIED") {
+    fail(`day 4 Newbury Street ${newbury && newbury.note} ${newbury && newbury.transit}`);
+  }
+  const barking = (day4.stops || []).find((stop) => stop.name === "LUNCH: The Barking Crab");
+  if (!barking || barking.transit !== "Transit · UNVERIFIED") {
+    fail(`Barking Crab transit ${barking && barking.transit}`);
+  }
+  const beacon = (day3.stops || []).find((stop) => stop.name === "Beacon Hill & Acorn Street");
+  if (!beacon || beacon.transit !== "Walk · 3m") fail(`Beacon Hill transit ${beacon && beacon.transit}`);
+  const cityHall = (day3.stops || []).find((stop) => stop.name === "Boston City Hall");
+  if (!cityHall || cityHall.transit !== "Transit · UNVERIFIED") fail(`City Hall transit ${cityHall && cityHall.transit}`);
+  const forty = (day3.stops || []).find((stop) => stop.name === "Forty Flights");
+  if (!forty || forty.transit !== "Transit · UNVERIFIED") fail(`Forty Flights transit ${forty && forty.transit}`);
+  const gyu = (day3.stops || []).find((stop) => stop.name === "DINNER: Gyu-Kaku Dorchester");
+  if (!gyu || gyu.time !== "7:00 PM" || gyu.tag !== "RESERVED") fail(`Gyu-Kaku ${gyu && gyu.time} ${gyu && gyu.tag}`);
+  const aquarium = (day4.stops || []).find((stop) => stop.name === "New England Aquarium");
+  if (!aquarium || aquarium.time !== "9:00 AM" || aquarium.tag !== "RESERVED") {
+    fail(`Aquarium ${aquarium && aquarium.time} ${aquarium && aquarium.tag}`);
   }
   for (const day of tripData.days || []) {
     const rawLegs = [day.leadTransit, ...(day.stops || []).map((stop) => stop.transit)].filter(Boolean);
@@ -439,10 +462,10 @@ async function main() {
         }
       }
       const dayNote = page.locator("[data-day-note]");
-      if (day === 3) {
-        if ((await dayNote.count()) !== 1) fail(`day 3 day-note count ${await dayNote.count()}`);
+      if (day === 4) {
+        if ((await dayNote.count()) !== 1) fail(`day 4 day-note count ${await dayNote.count()}`);
         const dayNoteText = await dayNote.innerText();
-        if (dayNoteText !== wantDay3Note) fail(`day 3 day-note ${dayNoteText}`);
+        if (dayNoteText !== wantDay4Note) fail(`day 4 day-note ${dayNoteText}`);
         const notePlace = await page.evaluate(() => {
           const head = document.querySelector(".dayhead");
           const alarm = head && head.querySelector("[data-alarm]");
@@ -451,17 +474,17 @@ async function main() {
           const style = note ? getComputedStyle(note) : null;
           return {
             between: Boolean(alarm && note && route && alarm.nextElementSibling === note && note.nextElementSibling === route),
-            alarmHasNote: Boolean(alarm && /Optional add-ins/.test(alarm.textContent || "")),
+            alarmHasNote: Boolean(alarm && /Optional if time allows/.test(alarm.textContent || "")),
             fontSize: style ? style.fontSize : "",
             lineHeight: style ? style.lineHeight : "",
             marginTop: style ? style.marginTop : "",
           };
         });
-        if (!notePlace.between) fail("day 3 note is not between alarm and route");
-        if (notePlace.alarmHasNote) fail("day 3 note leaked into data-alarm");
-        if (notePlace.fontSize !== "13px") fail(`day 3 note fontSize ${notePlace.fontSize}`);
-        if (notePlace.lineHeight !== "18px") fail(`day 3 note lineHeight ${notePlace.lineHeight}`);
-        if (notePlace.marginTop !== "8px") fail(`day 3 note marginTop ${notePlace.marginTop}`);
+        if (!notePlace.between) fail("day 4 note is not between alarm and route");
+        if (notePlace.alarmHasNote) fail("day 4 note leaked into data-alarm");
+        if (notePlace.fontSize !== "13px") fail(`day 4 note fontSize ${notePlace.fontSize}`);
+        if (notePlace.lineHeight !== "18px") fail(`day 4 note lineHeight ${notePlace.lineHeight}`);
+        if (notePlace.marginTop !== "8px") fail(`day 4 note marginTop ${notePlace.marginTop}`);
       } else if ((await dayNote.count()) !== 0) {
         fail(`day ${day} unexpected day-note`);
       }
@@ -915,7 +938,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 47) fail(`expected 47 stops, got ${totalStops}`);
+    if (totalStops !== 46) fail(`expected 46 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();

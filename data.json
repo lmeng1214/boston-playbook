@@ -317,10 +317,9 @@
       "kicker": "Fri 12/25",
       "area": "Beacon Hill / South Bay (Christmas Day)",
       "mbta": "MBTA: Sunday Schedule",
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Newbury%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/The%20Wild%20Table%20of%20Love%2C%20Charlestown%20Navy%20Yard%2C%20Boston%2C%20MA/Forty%20Flights%2C%20Charlestown%2C%20Boston%2C%20MA/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
       "alarm": "9:00 AM",
       "alarmExtra": null,
-      "note": "Optional add-ins if time & weather allow: The Wild Table of Love / Forty Flights (Charlestown — also kept on Sat 12/26)",
       "leadTransit": "Red Line · 27m",
       "stops": [
         {
@@ -343,7 +342,29 @@
           "warn": null,
           "maps": "https://maps.app.goo.gl/b6oHnhswAHsRfRQ17",
           "drive": null,
-          "transit": "Walk · UNVERIFIED"
+          "transit": "Transit · UNVERIFIED"
+        },
+        {
+          "icon": "📸",
+          "name": "The Wild Table of Love",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=The+Wild+Table+of+Love%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Walk · 18m"
+        },
+        {
+          "icon": "🏃",
+          "name": "Forty Flights",
+          "time": "Flexible",
+          "tag": null,
+          "note": null,
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Forty+Flights%2C+Boston%2C+MA",
+          "drive": null,
+          "transit": "Transit · UNVERIFIED"
         },
         {
           "icon": "🏃",
@@ -365,18 +386,7 @@
           "warn": null,
           "maps": "https://www.google.com/maps/search/?api=1&query=Acorn+Street%2C+Boston%2C+MA",
           "drive": null,
-          "transit": "Green B · 24m (or Walk 26m)"
-        },
-        {
-          "icon": "🛍️",
-          "name": "Newbury Street",
-          "time": "Flexible",
-          "tag": null,
-          "note": "Stroll · Most retail closed Christmas Day",
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=Newbury+Street+Boston+MA",
-          "drive": null,
-          "transit": "Green B · 14m (or Walk 21m)"
+          "transit": "Walk · 3m"
         },
         {
           "icon": "🏃",
@@ -423,9 +433,10 @@
       "kicker": "Sat 12/26",
       "area": "Waterfront / Charlestown / Faneuil Hall",
       "mbta": null,
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Little%20Wolf%20Coffee%2C%2051%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/New%20England%20Aquarium%2C%201%20Central%20Wharf%2C%20Boston%2C%20MA%2002110/Boston%20Public%20Market%2C%20100%20Hanover%20St%2C%20Boston%2C%20MA%2002108/The%20Barking%20Crab%2C%2088%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/USS%20Constitution%20Museum%2C%20Charlestown%20Navy%20Yard%2C%20Boston%2C%20MA/The%20Wild%20Table%20of%20Love%2C%20Charlestown%20Navy%20Yard%2C%20Boston%2C%20MA/Forty%20Flights%2C%20Charlestown%2C%20Boston%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA%2002109/Boston%20Sail%20Loft%2C%2080%20Atlantic%20Ave%2C%20Boston%2C%20MA%2002110/OFFSUIT%2C%205%20Utica%20St%2C%20Boston%2C%20MA%2002111/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Little%20Wolf%20Coffee%2C%2051%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/New%20England%20Aquarium%2C%201%20Central%20Wharf%2C%20Boston%2C%20MA%2002110/Boston%20Public%20Market%2C%20100%20Hanover%20St%2C%20Boston%2C%20MA%2002108/The%20Barking%20Crab%2C%2088%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/Newbury%20Street%2C%20Boston%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA%2002109/Boston%20Sail%20Loft%2C%2080%20Atlantic%20Ave%2C%20Boston%2C%20MA%2002110/OFFSUIT%2C%205%20Utica%20St%2C%20Boston%2C%20MA%2002111/data=!4m2!4m1!3e2",
       "alarm": "7:05 AM",
       "alarmExtra": "Computed leave: ~8:05 AM · arrives ~8:45 AM",
+      "note": "Optional if time allows: USS Constitution Museum (Sat 10 AM–5 PM)",
       "leadTransit": "SL2 · 17m",
       "stops": [
         {
@@ -476,37 +487,15 @@
           "transit": "Transit · UNVERIFIED"
         },
         {
-          "icon": "🏃",
-          "name": "USS Constitution Museum",
+          "icon": "🛍️",
+          "name": "Newbury Street",
           "time": "Flexible",
           "tag": null,
-          "note": "Museum 10a–5p · Ship til 4p",
+          "note": "Stroll & shops OPEN",
           "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=USS+Constitution+Museum%2C+Charlestown+Navy+Yard%2C+Boston%2C+MA",
+          "maps": "https://www.google.com/maps/search/?api=1&query=Newbury+Street+Boston+MA",
           "drive": null,
-          "transit": "Walk · 3m"
-        },
-        {
-          "icon": "📸",
-          "name": "The Wild Table of Love",
-          "time": "Flexible",
-          "tag": null,
-          "note": null,
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=The+Wild+Table+of+Love%2C+Boston%2C+MA",
-          "drive": null,
-          "transit": "Walk · 18m"
-        },
-        {
-          "icon": "🏃",
-          "name": "Forty Flights",
-          "time": "Flexible",
-          "tag": null,
-          "note": null,
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=Forty+Flights%2C+Boston%2C+MA",
-          "drive": null,
-          "transit": "Bus 93 · 22m"
+          "transit": "Transit · UNVERIFIED"
         },
         {
           "icon": "🛍️",
