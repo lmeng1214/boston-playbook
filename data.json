@@ -48,10 +48,6 @@
         "href": "https://drive.google.com/file/d/1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac/view"
       },
       {
-        "label": "Gordon Ramsay Burger Fri 12p",
-        "href": "https://drive.google.com/file/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/view"
-      },
-      {
         "label": "Gyu-Kaku Dorchester Fri 7p",
         "href": "https://drive.google.com/file/d/1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs/view"
       },
@@ -321,7 +317,7 @@
       "kicker": "Fri 12/25",
       "area": "Beacon Hill / South Bay (Christmas Day)",
       "mbta": "MBTA: Sunday Schedule",
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/Gordon%20Ramsay%20Burger%2C%2099%20Blackstone%20St%2C%20Boston%2C%20MA%2002109/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Newbury%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/George%20Howell%20Coffee%2C%20505%20Washington%20St%2C%20Boston%2C%20MA/Boston%20City%20Hall%2C%201%20City%20Hall%20Sq%2C%20Boston%2C%20MA/Charles%20River%20Esplanade%2C%20Boston%2C%20MA/Acorn%20Street%2C%20Boston%2C%20MA/Newbury%20Street%2C%20Boston%2C%20MA/Boston%20Common%2C%20Boston%2C%20MA/Chinatown%20Gate%2C%20Boston%2C%20MA/Gyu-Kaku%20Japanese%20BBQ%2C%2023%20District%20Ave%2C%20Dorchester%2C%20MA/data=!4m2!4m1!3e2",
       "alarm": "9:00 AM",
       "alarmExtra": null,
       "leadTransit": "Red Line · 27m",
@@ -339,28 +335,14 @@
         },
         {
           "icon": "🏃",
-          "name": "City Hall + Cop Slide",
+          "name": "Boston City Hall",
           "time": "Flexible",
           "tag": null,
           "note": null,
           "warn": null,
           "maps": "https://maps.app.goo.gl/b6oHnhswAHsRfRQ17",
           "drive": null,
-          "transit": "Walk · 4m"
-        },
-        {
-          "icon": "🍔",
-          "name": "LUNCH: Gordon Ramsay Burger",
-          "time": "12:00 PM",
-          "tag": "RESERVED",
-          "note": "99 Blackstone St · Open 11a–9p",
-          "warn": null,
-          "maps": "https://www.google.com/maps/search/?api=1&query=Gordon+Ramsay+Burger+Boston+99+Blackstone+St",
-          "drive": {
-            "label": "Confirm",
-            "href": "https://drive.google.com/file/d/1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs/view"
-          },
-          "transit": "Green E + Red · 20m (or Walk 24m)"
+          "transit": "Walk · UNVERIFIED"
         },
         {
           "icon": "🏃",

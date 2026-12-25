@@ -20,7 +20,7 @@ const mime = {
 const expectedTimes = {
   1: ["12:55 AM", "Flexible", "Flexible", "11:15 AM", "Flexible", "Flexible", "4:45 PM", "Flexible", "Flexible"],
   2: ["Flexible", "10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:45 PM"],
-  3: ["Flexible", "Flexible", "12:00 PM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
+  3: ["Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "7:00 PM"],
   4: ["Flexible", "9:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible"],
   5: ["~10:00 AM", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "Flexible", "10:25 PM"],
 };
@@ -49,8 +49,7 @@ const expectedNames = {
   ],
   3: [
     "COFFEE: George Howell Coffee",
-    "City Hall + Cop Slide",
-    "LUNCH: Gordon Ramsay Burger",
+    "Boston City Hall",
     "Charles River Esplanade",
     "Beacon Hill & Acorn Street",
     "Newbury Street",
@@ -94,7 +93,6 @@ const expectedDrive = {
     "DINNER: Saltie Girl": "Reservation",
   },
   3: {
-    "LUNCH: Gordon Ramsay Burger": "Reservation",
     "DINNER: Gyu-Kaku Dorchester": "Reservation",
   },
   4: {
@@ -129,8 +127,7 @@ const expectedLegs = {
   3: [
     { label: "TRANSIT", detail: "Red Line · 27m" },
     { label: "TRANSIT", detail: "Orange 5m · or Walk 9m" },
-    { label: "WALK", detail: "4m" },
-    { label: "TRANSIT", detail: "Green E + Red · 20m (or Walk 24m)" },
+    { label: "WALK", detail: "UNVERIFIED" },
     { label: "WALK", detail: "11m" },
     { label: "TRANSIT", detail: "Green B · 24m (or Walk 26m)" },
     { label: "TRANSIT", detail: "Green B · 14m (or Walk 21m)" },
@@ -338,7 +335,6 @@ async function main() {
     "1JW0Bu2L9HNaN0sbSAFu1UzwhCAcWswG_CRq29xqLP8k",
     "1BkkNVtPt8oS0NX4rb3GhYvV8O0va1gQT3DQ87lkz_fo",
     "1ubbh56C1CCZ5fev80cvrRXcjLFtmKCzYqTS1AJDpaac",
-    "1fFULgGTeESPTRQBoUADAARqv4dtN7mcCXQqQfzLqxqs",
     "1cir7Dj60l6ejPdKVlsTFdTCFLVJmMFnTslg3EelaqEs",
     "1pw6rEfAwaskx1t1VbSsDCc9iKWJ5HAtiW4wg9wjOitk",
   ];
@@ -871,7 +867,7 @@ async function main() {
     });
 
     const totalStops = Object.values(expectedTimes).reduce((n, arr) => n + arr.length, 0);
-    if (totalStops !== 45) fail(`expected 45 stops, got ${totalStops}`);
+    if (totalStops !== 44) fail(`expected 44 stops, got ${totalStops}`);
     if (consoleErrors.length) fail(`consoleErrors: ${consoleErrors.join(" | ")}`);
 
     const rendered = await page.content();
