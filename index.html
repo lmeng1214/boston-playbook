@@ -182,6 +182,13 @@
         font-size: 13px;
         line-height: 18px;
       }
+      .day-note {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+      }
       .route {
         margin-top: 10px;
         width: 100%;
@@ -636,6 +643,11 @@
         alarm.append(document.createTextNode("Computed Alarm "), make("b", "", day.alarm));
         if (day.alarmExtra) alarm.append(make("span", "extra", day.alarmExtra));
         head.append(alarm);
+        if (day.note) {
+          const dayNote = make("p", "day-note", day.note);
+          dayNote.setAttribute("data-day-note", "");
+          head.append(dayNote);
+        }
         const route = externalLink(day.route, "route", "Day Route");
         if (route) head.append(route);
 

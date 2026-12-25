@@ -366,6 +366,19 @@ async function main() {
   if (!faneuil || faneuil.note !== "Christmas Tree & Holiday Lights · Open til 9p") {
     fail(`day 4 Faneuil Hall Marketplace note ${faneuil && faneuil.note}`);
   }
+  const day3 = (tripData.days || []).find((day) => day.n === 3);
+  const wantDay3Note =
+    "Optional add-ins if time & weather allow: The Wild Table of Love / Forty Flights (Charlestown — also kept on Sat 12/26)";
+  if (!day3 || day3.note !== wantDay3Note) fail(`day 3 note ${day3 && day3.note}`);
+  if ((day3.stops || []).length !== 8) fail(`day 3 stop count ${(day3.stops || []).length}`);
+  if ((day4.stops || []).length !== 9) fail(`day 4 stop count ${(day4.stops || []).length}`);
+  if (day4.note) fail(`day 4 unexpected note ${day4.note}`);
+  if (!(day4.stops || []).some((stop) => stop.name === "The Wild Table of Love")) {
+    fail("day 4 missing The Wild Table of Love");
+  }
+  if (!(day4.stops || []).some((stop) => stop.name === "Forty Flights")) {
+    fail("day 4 missing Forty Flights");
+  }
   for (const day of tripData.days || []) {
     const rawLegs = [day.leadTransit, ...(day.stops || []).map((stop) => stop.transit)].filter(Boolean);
     if (rawLegs.length !== expectedLegs[day.n].length) {
@@ -416,6 +429,33 @@ async function main() {
         if (faneuilNote !== "Christmas Tree & Holiday Lights · Open til 9p") {
           fail(`day 4 Faneuil Hall Marketplace note ${faneuilNote}`);
         }
+      }
+      const dayNote = page.locator("[data-day-note]");
+      if (day === 3) {
+        if ((await dayNote.count()) !== 1) fail(`day 3 day-note count ${await dayNote.count()}`);
+        const dayNoteText = await dayNote.innerText();
+        if (dayNoteText !== wantDay3Note) fail(`day 3 day-note ${dayNoteText}`);
+        const notePlace = await page.evaluate(() => {
+          const head = document.querySelector(".dayhead");
+          const alarm = head && head.querySelector("[data-alarm]");
+          const note = head && head.querySelector("[data-day-note]");
+          const route = head && head.querySelector(".route");
+          const style = note ? getComputedStyle(note) : null;
+          return {
+            between: Boolean(alarm && note && route && alarm.nextElementSibling === note && note.nextElementSibling === route),
+            alarmHasNote: Boolean(alarm && /Optional add-ins/.test(alarm.textContent || "")),
+            fontSize: style ? style.fontSize : "",
+            lineHeight: style ? style.lineHeight : "",
+            marginTop: style ? style.marginTop : "",
+          };
+        });
+        if (!notePlace.between) fail("day 3 note is not between alarm and route");
+        if (notePlace.alarmHasNote) fail("day 3 note leaked into data-alarm");
+        if (notePlace.fontSize !== "13px") fail(`day 3 note fontSize ${notePlace.fontSize}`);
+        if (notePlace.lineHeight !== "18px") fail(`day 3 note lineHeight ${notePlace.lineHeight}`);
+        if (notePlace.marginTop !== "8px") fail(`day 3 note marginTop ${notePlace.marginTop}`);
+      } else if ((await dayNote.count()) !== 0) {
+        fail(`day ${day} unexpected day-note`);
       }
       const drives = await page.$$eval("[data-stop]", (els) =>
         els.map((el) => ({
