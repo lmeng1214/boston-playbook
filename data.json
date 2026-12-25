@@ -433,7 +433,7 @@
       "kicker": "Sat 12/26",
       "area": "Waterfront / Charlestown / Faneuil Hall",
       "mbta": null,
-      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Little%20Wolf%20Coffee%2C%2051%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/New%20England%20Aquarium%2C%201%20Central%20Wharf%2C%20Boston%2C%20MA%2002110/Boston%20Public%20Market%2C%20100%20Hanover%20St%2C%20Boston%2C%20MA%2002108/The%20Barking%20Crab%2C%2088%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/Newbury%20Street%2C%20Boston%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA%2002109/Boston%20Sail%20Loft%2C%2080%20Atlantic%20Ave%2C%20Boston%2C%20MA%2002110/OFFSUIT%2C%205%20Utica%20St%2C%20Boston%2C%20MA%2002111/data=!4m2!4m1!3e2",
+      "route": "https://www.google.com/maps/dir/Aloft%20Boston%20Seaport%20District%2C%20401%20D%20St%2C%20Boston%2C%20MA%2002210/Little%20Wolf%20Coffee%2C%2051%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/New%20England%20Aquarium%2C%201%20Central%20Wharf%2C%20Boston%2C%20MA%2002110/Boston%20Public%20Market%2C%20100%20Hanover%20St%2C%20Boston%2C%20MA%2002108/The%20Barking%20Crab%2C%2088%20Sleeper%20St%2C%20Boston%2C%20MA%2002210/100%20Seaport%20Blvd%2C%20Boston%2C%20MA%2002210/Newbury%20Street%2C%20Boston%2C%20MA/Faneuil%20Hall%20Marketplace%2C%20Boston%2C%20MA%2002109/Boston%20Sail%20Loft%2C%2080%20Atlantic%20Ave%2C%20Boston%2C%20MA%2002110/OFFSUIT%2C%205%20Utica%20St%2C%20Boston%2C%20MA%2002111/data=!4m2!4m1!3e2",
       "alarm": "7:05 AM",
       "alarmExtra": "Computed leave: ~8:05 AM · arrives ~8:45 AM",
       "note": "Optional if time allows: USS Constitution Museum (Sat 10 AM–5 PM)",
@@ -483,6 +483,17 @@
           "note": "88 Sleeper St, Fort Point · Reopens Sat 12p, walk-in only · 1.5/2/3 lb & 10 lb King lobster",
           "warn": null,
           "maps": "https://www.google.com/maps/search/?api=1&query=The+Barking+Crab+88+Sleeper+St+Boston+MA+02210",
+          "drive": null,
+          "transit": "Walk · UNVERIFIED"
+        },
+        {
+          "icon": "🎄",
+          "name": "Snowport Holiday Market",
+          "time": "Flexible",
+          "tag": null,
+          "note": "100 Seaport Blvd · Sat 10a–9p · Free admission",
+          "warn": null,
+          "maps": "https://www.google.com/maps/search/?api=1&query=Snowport+Holiday+Market+100+Seaport+Blvd+Boston+MA+02210",
           "drive": null,
           "transit": "Transit · UNVERIFIED"
         },
